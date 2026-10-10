@@ -1450,8 +1450,9 @@ void moveStencilSurface(const S32 x, const S32 y, const S32 width, const S32 hei
     if (addOp == false)
         pix = (DoublePixel)(-(S32)pix);
 
-    // SSE2 is not needed here. For full HD scalar time is 0.18ms, SSE2 time is 0.20ms
-    auto processRows = [&](S32 rows)
+    // Parameters, not captures: MSVC reloads captures after every store and
+    // doesn't vectorize (3 ms vs 0.4 ms at 2560x1440).
+    auto processRows = [](DoublePixel* pixels, const S32 rows, const S32 width, const S32 stride, const DoublePixel pix)
         {
             for (S32 i = 0; i < rows; ++i)
             {
@@ -1463,6 +1464,8 @@ void moveStencilSurface(const S32 x, const S32 y, const S32 width, const S32 hei
 
                 pixels = (DoublePixel*)((Addr)pixels + stride);
             }
+
+            return pixels;
         };
 
     if (y < g_moduleState->surface.y)
@@ -1471,23 +1474,23 @@ void moveStencilSurface(const S32 x, const S32 y, const S32 width, const S32 hei
         if (delta <= 0)
         {
             // Entire region is before the surface.y
-            processRows(height);
+            processRows(pixels, height, width, stride, pix);
         }
         else
         {
             // First process rows before the surface.y
-            processRows(height - delta);
+            pixels = processRows(pixels, height - delta, width, stride, pix);
 
             // Update remaining height and pixels pointer
             pixels = (DoublePixel*)((Addr)pixels - Screen::sizeInBytes_);
-            processRows(delta);
+            processRows(pixels, delta, width, stride, pix);
         }
     }
     else
     {
         // Entire region is after the surface.y, so moving to the array beginning
         pixels = (DoublePixel*)((Addr)pixels - Screen::sizeInBytes_);
-        processRows(height);
+        processRows(pixels, height, width, stride, pix);
     }
 }
 
