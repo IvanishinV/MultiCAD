@@ -4321,6 +4321,11 @@ void drawBackSurfacePalletteSprite(S32 x, S32 y, const Pixel* const palette, con
     x += sprite->x;
     y += sprite->y;
 
+    // Skip sprites beside the drawing rectangle: their rows would still be walked.
+    if (x > g_moduleState->windowRect.width
+        || (sprite->width >= 0 && x + sprite->width + 1 <= g_moduleState->windowRect.x))
+        return;
+
     // Skip the necessary number of rows from the top of the image
     // in case the sprite starts above the allowed drawing rectangle.
     if (y < g_moduleState->windowRect.y)
@@ -4718,6 +4723,11 @@ void drawBackSurfacePaletteShadedSprite(S32 x, S32 y, U16 level, const Pixel* co
 
     x = x + sprite->x;
     y = y + sprite->y;
+
+    // Skip sprites beside the drawing rectangle: their rows would still be walked.
+    if (x > g_moduleState->windowRect.width
+        || (sprite->width >= 0 && x + sprite->width + 1 <= g_moduleState->windowRect.x))
+        return;
 
     // Skip the necessary number of rows from the top of the image
     // in case the sprite starts above the allowed drawing rectangle.
@@ -6229,6 +6239,11 @@ void drawBackSurfaceShadowSprite(S32 x, S32 y, const DoublePixel shadePixel, con
 
     x += sprite->x;
     y += sprite->y;
+
+    // Skip sprites beside the drawing rectangle: their rows would still be walked.
+    if (x > g_moduleState->windowRect.width
+        || (sprite->width >= 0 && x + sprite->width + 1 <= g_moduleState->windowRect.x))
+        return;
 
     // Skip the necessary number of rows from the top of the image
     // in case the sprite starts above the allowed drawing rectangle.
