@@ -184,6 +184,17 @@ void setPixelColorMasks(const U32 r, const U32 g, const U32 b);
  */
 bool initWindowDxSurface(const S32 width, const S32 height);
 
+/**
+ * Where borderless fullscreen shows the picture, for mapping the cursor.
+ *
+ * @param view Picture rectangle in screen coordinates.
+ * @param width Width of the picture the game draws.
+ * @param height Height of the picture the game draws.
+ *
+ * @return False if not in borderless fullscreen.
+ */
+bool getBorderlessView(RECT& view, S32& width, S32& height);
+
 
 
 // 0x10001420

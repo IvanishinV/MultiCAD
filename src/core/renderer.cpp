@@ -19,10 +19,130 @@
 
 RendererState g_rendererState;
 
-// Windowed renders here and blits on unlock: it never changes the display mode,
-// so the primary is the 32 bit desktop and the blit converts. Not in
+// Windowed and borderless render here and blit on unlock: they never change the
+// display mode, so the primary is the 32 bit desktop and the blit converts. Not in
 // ModuleStateBase - the game indexes that structure by offset.
 static LPDIRECTDRAWSURFACE g_windowedSurface = nullptr;
+static S32 g_windowedSurfaceWidth = 0;
+static S32 g_windowedSurfaceHeight = 0;
+
+// Fullscreen as a window covering the monitor. The game still sees isFullScreen:
+// the exclusive 16 bit mode costs a software conversion on every unlock.
+static bool g_borderless = false;
+
+static bool isExclusiveFullScreen()
+{
+    return g_moduleState->isFullScreen && !g_borderless;
+}
+
+// The game can unlock hundreds of times a second, but the display shows one frame
+// per refresh: blit at most once per refresh, and a skipped frame on the next
+// unlock or the timer.
+static constexpr UINT_PTR kPresentTimerId = 0x4D43;
+static LONGLONG g_presentInterval = 0;
+static LONGLONG g_lastPresent = 0;
+static bool g_presentPending = false;
+
+static void CALLBACK presentTimerProc(HWND, UINT, UINT_PTR, DWORD);
+
+static LONGLONG queryCounter()
+{
+    LARGE_INTEGER counter;
+    QueryPerformanceCounter(&counter);
+    return counter.QuadPart;
+}
+
+// A little under the refresh period, so a game that syncs to it is never held back.
+static LONGLONG getPresentInterval()
+{
+    MONITORINFOEXA monitor;
+    ZeroMemory(&monitor, sizeof(MONITORINFOEXA));
+    monitor.cbSize = sizeof(MONITORINFOEXA);
+    GetMonitorInfoA(MonitorFromWindow(g_moduleState->hwnd, MONITOR_DEFAULTTOPRIMARY), &monitor);
+
+    DEVMODEA mode;
+    ZeroMemory(&mode, sizeof(DEVMODEA));
+    mode.dmSize = sizeof(DEVMODEA);
+
+    DWORD hz = 60;
+    if (EnumDisplaySettingsA(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode) && mode.dmDisplayFrequency > 1)
+        hz = mode.dmDisplayFrequency;
+
+    LARGE_INTEGER frequency;
+    QueryPerformanceFrequency(&frequency);
+    return frequency.QuadPart * 9 / (10 * static_cast<LONGLONG>(hz));
+}
+
+// The surface scaled to fit the client area, centred, in screen coordinates.
+static RECT getBorderlessRect()
+{
+    RECT client;
+    ZeroMemory(&client, sizeof(RECT));
+    GetClientRect(g_moduleState->hwnd, &client);
+
+    S32 width = client.right;
+    S32 height = MulDiv(width, g_windowedSurfaceHeight, g_windowedSurfaceWidth);
+    if (height > client.bottom)
+    {
+        height = client.bottom;
+        width = MulDiv(height, g_windowedSurfaceWidth, g_windowedSurfaceHeight);
+    }
+
+    RECT rect;
+    SetRect(&rect, (client.right - width) / 2, (client.bottom - height) / 2,
+            (client.right + width) / 2, (client.bottom + height) / 2);
+
+    POINT origin;
+    ZeroMemory(&origin, sizeof(POINT));
+    ClientToScreen(g_moduleState->hwnd, &origin);
+    OffsetRect(&rect, origin.x, origin.y);
+
+    return rect;
+}
+
+// Black bars around a picture with another aspect ratio than the screen.
+static void fillBorderlessBars(const RECT& picture)
+{
+    RECT client;
+    ZeroMemory(&client, sizeof(RECT));
+    GetClientRect(g_moduleState->hwnd, &client);
+
+    POINT origin;
+    ZeroMemory(&origin, sizeof(POINT));
+    ClientToScreen(g_moduleState->hwnd, &origin);
+    OffsetRect(&client, origin.x, origin.y);
+
+    const RECT bars[] =
+    {
+        { client.left, client.top, picture.left, client.bottom },
+        { picture.right, client.top, client.right, client.bottom },
+        { picture.left, client.top, picture.right, picture.top },
+        { picture.left, picture.bottom, picture.right, client.bottom },
+    };
+
+    DDBLTFX fx;
+    ZeroMemory(&fx, sizeof(DDBLTFX));
+    fx.dwSize = sizeof(DDBLTFX);
+
+    for (const RECT& bar : bars)
+    {
+        RECT copy = bar;
+        if (!IsRectEmpty(&bar))
+            g_moduleState->directX.surface->Blt(&copy, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &fx);
+    }
+}
+
+bool getBorderlessView(RECT& view, S32& width, S32& height)
+{
+    if (!g_borderless || !g_moduleState || !g_moduleState->hwnd
+        || g_windowedSurfaceWidth <= 0 || g_windowedSurfaceHeight <= 0)
+        return false;
+
+    view = getBorderlessRect();
+    width = g_windowedSurfaceWidth;
+    height = g_windowedSurfaceHeight;
+    return true;
+}
 
 // RGB 565, the format this renderer emits.
 constexpr U32 kWindowedRedMask = 0xF800;
@@ -54,8 +174,11 @@ bool initDxInstance(const HWND hwnd, const bool fullscreen)
         return false;
     }
 
+    // "[Game] Borderless=0" keeps the exclusive mode.
+    g_borderless = fullscreen && GameIni::Read("Game", "Borderless") != "0";
+
     if (FAILED(g_moduleState->directX.instance->SetCooperativeLevel(hwnd,
-        fullscreen ? (DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) : DDSCL_NORMAL)))
+        fullscreen && !g_borderless ? (DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) : DDSCL_NORMAL)))
     {
         return false;
     }
@@ -74,6 +197,11 @@ bool initDxInstance(const HWND hwnd, const bool fullscreen)
 // 0x100010b0
 void releaseDxSurface()
 {
+    if (g_windowedSurface && g_moduleState->hwnd)
+        KillTimer(g_moduleState->hwnd, kPresentTimerId);
+
+    g_presentPending = false;
+
     dxRelease(g_windowedSurface);
     dxRelease(g_moduleState->directX.surface);
 }
@@ -86,7 +214,7 @@ void restoreDxInstance()
     if (!g_moduleState->directX.instance)
         return;
 
-    if (g_moduleState->isFullScreen)
+    if (isExclusiveFullScreen())
         g_moduleState->directX.instance->RestoreDisplayMode();
 
     dxRelease(g_moduleState->directX.instance);
@@ -272,7 +400,7 @@ bool initWindowDxSurface(S32 width, S32 height)
 {
     releaseDxSurface();
 
-    if (g_moduleState->isFullScreen)
+    if (isExclusiveFullScreen())
     {
         const bool isSupported = ResolutionVerifier::GetInstance().IsSupported(width, height, Graphics::kBitsPerPixel16);
         if (!isSupported)
@@ -304,6 +432,20 @@ bool initWindowDxSurface(S32 width, S32 height)
         }
 
         SetWindowPos(g_moduleState->hwnd, NULL, 0, 0, width, height, SWP_NOZORDER | SWP_NOMOVE);
+    }
+    else if (g_borderless)
+    {
+        // The whole monitor in its current mode; the picture is scaled into it.
+        MONITORINFO monitor;
+        ZeroMemory(&monitor, sizeof(MONITORINFO));
+        monitor.cbSize = sizeof(MONITORINFO);
+        GetMonitorInfoA(MonitorFromWindow(g_moduleState->hwnd, MONITOR_DEFAULTTOPRIMARY), &monitor);
+
+        const RECT& area = monitor.rcMonitor;
+
+        SetWindowLongA(g_moduleState->hwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        SetWindowPos(g_moduleState->hwnd, HWND_TOP, area.left, area.top,
+                     area.right - area.left, area.bottom - area.top, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
     }
     else
     {
@@ -345,7 +487,7 @@ bool initWindowDxSurface(S32 width, S32 height)
         return false;
     }
 
-    if (g_moduleState->isFullScreen)
+    if (isExclusiveFullScreen())
     {
         // The mode was just set to 16 bit, so the primary already matches.
         setPixelColorMasks(desc.ddpfPixelFormat.dwRBitMask,
@@ -399,6 +541,13 @@ bool initWindowDxSurface(S32 width, S32 height)
             dxRelease(g_moduleState->directX.surface);
             return false;
         }
+
+        g_windowedSurfaceWidth = width;
+        g_windowedSurfaceHeight = height;
+
+        g_presentInterval = getPresentInterval();
+        g_lastPresent = 0;
+        SetTimer(g_moduleState->hwnd, kPresentTimerId, USER_TIMER_MINIMUM, presentTimerProc);
 
         // Of the surface drawn into: the desktop's 32 bit masks truncate to
         // 16 bits with red left zero.
@@ -1502,7 +1651,7 @@ bool lockDxSurface()
     ZeroMemory(&desc, sizeof(DDSURFACEDESC));
     desc.dwSize = sizeof(DDSURFACEDESC);
 
-    LPDIRECTDRAWSURFACE target = g_moduleState->isFullScreen
+    LPDIRECTDRAWSURFACE target = isExclusiveFullScreen()
                                ? g_moduleState->directX.surface
                                : g_windowedSurface;
 
@@ -1529,20 +1678,19 @@ bool lockDxSurface()
     return false;
 }
 
-// 0x10002970
-void unlockDxSurface()
+static void presentWindowedSurface()
 {
-    if (g_moduleState->isFullScreen)
+    // The clipper keeps this inside the window; the blit converts format.
+    RECT destination;
+    ZeroMemory(&destination, sizeof(RECT));
+
+    if (g_borderless)
     {
-        g_moduleState->directX.surface->Unlock(NULL);
+        destination = getBorderlessRect();
+        fillBorderlessBars(destination);
     }
     else
     {
-        g_windowedSurface->Unlock(NULL);
-
-        // The clipper keeps this inside the window; the blit converts format.
-        RECT destination;
-        ZeroMemory(&destination, sizeof(RECT));
         GetClientRect(g_moduleState->hwnd, &destination);
 
         POINT origin;
@@ -1550,13 +1698,42 @@ void unlockDxSurface()
         ClientToScreen(g_moduleState->hwnd, &origin);
 
         OffsetRect(&destination, origin.x, origin.y);
+    }
 
-        if (g_moduleState->directX.surface->Blt(&destination, g_windowedSurface, NULL, DDBLT_WAIT, NULL)
-            == DDERR_SURFACELOST)
-        {
-            g_moduleState->directX.surface->Restore();
-            g_windowedSurface->Restore();
-        }
+    if (g_moduleState->directX.surface->Blt(&destination, g_windowedSurface, NULL, DDBLT_WAIT, NULL)
+        == DDERR_SURFACELOST)
+    {
+        g_moduleState->directX.surface->Restore();
+        g_windowedSurface->Restore();
+    }
+
+    g_lastPresent = queryCounter();
+    g_presentPending = false;
+}
+
+// Runs on the game thread, from its message loop: shows a frame the game left
+// skipped when it stopped unlocking.
+static void CALLBACK presentTimerProc(HWND, UINT, UINT_PTR, DWORD)
+{
+    if (g_presentPending && g_windowedSurface && g_moduleState->surface.renderer == NULL)
+        presentWindowedSurface();
+}
+
+// 0x10002970
+void unlockDxSurface()
+{
+    if (isExclusiveFullScreen())
+    {
+        g_moduleState->directX.surface->Unlock(NULL);
+    }
+    else
+    {
+        g_windowedSurface->Unlock(NULL);
+
+        if (queryCounter() - g_lastPresent >= g_presentInterval)
+            presentWindowedSurface();
+        else
+            g_presentPending = true;
     }
 
     g_moduleState->surface.renderer = NULL;
