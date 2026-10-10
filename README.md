@@ -94,7 +94,8 @@ Restart the game to apply the change.
 
 > 💡 Note: `Resolution` must be between 640x480 and 3840x2160; values outside that range are ignored
 > with a message. The renderer needs a height divisible by 8, so heights are rounded down to the
-> nearest multiple of 8. With no `Resolution` line, your desktop resolution is used.
+> nearest multiple of 8. In a window the width is likewise rounded down to a multiple of 16.
+> With no `Resolution` line, your desktop resolution is used.
 
 ### UI Toggle Hotkey
 

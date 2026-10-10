@@ -112,7 +112,14 @@ public:
             resolutionFromIni_ = ApplyIniResolution(targetWidth_, targetHeight_);
 
             if (windowed_)
+            {
                 ClampToWindowedArea(targetWidth_, targetHeight_);
+
+                // The game redraws in 16x8 cells and clips to the cell edge, so a
+                // partial last cell draws past the row into the next row's left edge.
+                // Display modes are multiples of 16; a window can be any width.
+                targetWidth_ &= ~15;
+            }
 
             targetResolved_ = true;
         }
