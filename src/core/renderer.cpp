@@ -144,6 +144,95 @@ bool getBorderlessView(RECT& view, S32& width, S32& height)
     return true;
 }
 
+// Mouse messages carry window coordinates, which the game takes as its own like
+// GetCursorPos: map them onto the picture too.
+static WNDPROC g_gameWndProc = nullptr;
+static HWND g_subclassedHwnd = NULL;
+
+static LRESULT CALLBACK borderlessWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    RECT view;
+    S32 width, height;
+    if (msg >= WM_MOUSEFIRST && msg <= WM_MOUSELAST && getBorderlessView(view, width, height))
+    {
+        POINT point;
+        point.x = GET_X_LPARAM(lParam);
+        point.y = GET_Y_LPARAM(lParam);
+
+        // The wheel messages are already in screen coordinates.
+        if (msg != WM_MOUSEWHEEL && msg != WM_MOUSEHWHEEL)
+            ClientToScreen(hwnd, &point);
+
+        const LONG x = std::clamp<LONG>(MulDiv(point.x - view.left, width, view.right - view.left), 0, width - 1);
+        const LONG y = std::clamp<LONG>(MulDiv(point.y - view.top, height, view.bottom - view.top), 0, height - 1);
+        lParam = MAKELPARAM(x, y);
+    }
+
+    return IsWindowUnicode(hwnd)
+        ? CallWindowProcW(g_gameWndProc, hwnd, msg, wParam, lParam)
+        : CallWindowProcA(g_gameWndProc, hwnd, msg, wParam, lParam);
+}
+
+static void subclassBorderlessWindow(const HWND hwnd)
+{
+    if (hwnd == NULL || hwnd == g_subclassedHwnd)
+        return;
+
+    const WNDPROC previous = IsWindowUnicode(hwnd)
+        ? reinterpret_cast<WNDPROC>(SetWindowLongPtrW(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(borderlessWndProc)))
+        : reinterpret_cast<WNDPROC>(SetWindowLongPtrA(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(borderlessWndProc)));
+
+    if (previous != NULL && previous != borderlessWndProc)
+    {
+        g_gameWndProc = previous;
+        g_subclassedHwnd = hwnd;
+    }
+}
+
+// Fullscreen kept the cursor on the screen; borderless keeps it on the picture.
+// A clip the game set itself is left alone, and the cursor is freed while the
+// game is not in front.
+static RECT g_cursorClip;
+
+static void releaseBorderlessCursorClip()
+{
+    RECT current;
+    GetClipCursor(&current);
+
+    if (!IsRectEmpty(&g_cursorClip) && EqualRect(&current, &g_cursorClip))
+        ClipCursor(NULL);
+
+    SetRectEmpty(&g_cursorClip);
+}
+
+static void updateBorderlessCursorClip(const RECT& picture)
+{
+    if (GetForegroundWindow() != g_moduleState->hwnd)
+    {
+        releaseBorderlessCursorClip();
+        return;
+    }
+
+    RECT current;
+    GetClipCursor(&current);
+
+    // Not clipped at all means clipped to the whole virtual screen.
+    const S32 left = GetSystemMetrics(SM_XVIRTUALSCREEN);
+    const S32 top = GetSystemMetrics(SM_YVIRTUALSCREEN);
+
+    RECT screen;
+    SetRect(&screen, left, top, left + GetSystemMetrics(SM_CXVIRTUALSCREEN), top + GetSystemMetrics(SM_CYVIRTUALSCREEN));
+
+    const bool ours = !IsRectEmpty(&g_cursorClip) && EqualRect(&current, &g_cursorClip);
+    if (!ours && !EqualRect(&current, &screen))
+        return;
+
+    if (!EqualRect(&current, &picture))
+        ClipCursor(&picture);
+
+    g_cursorClip = picture;
+}
+
 // RGB 565, the format this renderer emits.
 constexpr U32 kWindowedRedMask = 0xF800;
 constexpr U32 kWindowedGreenMask = 0x07E0;
@@ -197,6 +286,8 @@ bool initDxInstance(const HWND hwnd, const bool fullscreen)
 // 0x100010b0
 void releaseDxSurface()
 {
+    releaseBorderlessCursorClip();
+
     if (g_windowedSurface && g_moduleState->hwnd)
         KillTimer(g_moduleState->hwnd, kPresentTimerId);
 
@@ -446,6 +537,8 @@ bool initWindowDxSurface(S32 width, S32 height)
         SetWindowLongA(g_moduleState->hwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
         SetWindowPos(g_moduleState->hwnd, HWND_TOP, area.left, area.top,
                      area.right - area.left, area.bottom - area.top, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+
+        subclassBorderlessWindow(g_moduleState->hwnd);
     }
     else
     {
@@ -1688,6 +1781,7 @@ static void presentWindowedSurface()
     {
         destination = getBorderlessRect();
         fillBorderlessBars(destination);
+        updateBorderlessCursorClip(destination);
     }
     else
     {
@@ -1712,11 +1806,13 @@ static void presentWindowedSurface()
 }
 
 // Runs on the game thread, from its message loop: shows a frame the game left
-// skipped when it stopped unlocking.
+// skipped when it stopped unlocking, and frees the cursor once it is not in front.
 static void CALLBACK presentTimerProc(HWND, UINT, UINT_PTR, DWORD)
 {
     if (g_presentPending && g_windowedSurface && g_moduleState->surface.renderer == NULL)
         presentWindowedSurface();
+    else if (g_borderless && g_windowedSurface)
+        updateBorderlessCursorClip(getBorderlessRect());
 }
 
 // 0x10002970
