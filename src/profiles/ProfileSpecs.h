@@ -870,6 +870,8 @@ const std::array hooks_game_ss_rw_v2_4
     //HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120)},
     HookSpec{0x95880, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006DC40)},
     HookSpec{0x99E10, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_rw)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x981B0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_100981B0_rw)},
 
     // Fixes an original bug and a new one caused by changed resolution. See functions' description
     HookSpec{0xA8AF0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_100A8AF0_v2_4)},

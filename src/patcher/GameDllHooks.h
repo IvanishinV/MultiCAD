@@ -1248,6 +1248,7 @@ public:
     static void __declspec(noinline) __stdcall  sub_1006F120_hd_v1_1();
     static void __declspec(noinline) __stdcall  sub_1006F120_v2_2();    // SS 2
     static void __declspec(noinline) __stdcall  sub_1006F120_rw();      // SS:RW
+    static int  __declspec(noinline) __cdecl    sub_100981B0_rw(int layer, const uint8_t* record);  // SS:RW v2.4
     static void __declspec(noinline) __stdcall  sub_1006F120_bg();      // Black Gold
     static void __declspec(noinline) __cdecl    sub_10099E01(void* mem);
     static void __declspec(noinline) __cdecl    sub_10099E01_de(void* mem);
