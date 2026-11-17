@@ -982,11 +982,11 @@ private:
     {
         bool var_060;
         bool isMapLoaded;
-        int screenSurfaceWidth;
-        int screenSurfaceHeight;
+        int viewWidth;      // Also read by the game's click handler
+        int viewHeight;
         int verticalCenterMargin;
         bool var_06E;
-        uint8_t* srcBuf;
+        uint8_t* srcBuf;    // viewWidth x viewHeight RGB picture, rows bottom-up
     };
 #pragma pack(pop)
 
@@ -1460,6 +1460,10 @@ private:
     static void drawFogOnStrategicMap(UiStrategicMapElement* mapData, const FogOnStrategicMap& data);
     static void drawScreenRectOnStrategicMap(UiStrategicMapElement* mapData, int offsetX, int offsetY, const ScreenRectDrawData& data);
     static void drawPlaneCrossOnStrategicMap(PlaneData* mapData, const PlaneMapDrawData& data);
+    static int  strategicMapLeft(const UiStrategicMapElement* mapData);
+    static void hookStrategicMapClick(UiStrategicMapElement* mapData);
+    static void __fastcall strategicMapClick(UiStrategicMapElement* self, void* /*dummy*/, UiEvent* event);
+    static inline void(__thiscall* strategicMapClickOriginal_)(UiElementBase*, UiEvent*) = nullptr;
 
     // Common functions to disable/enable in-game UI
     static void addUiElement(UiElementBase* elem, const AddUiElementData& data);

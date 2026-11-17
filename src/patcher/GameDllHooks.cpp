@@ -3533,6 +3533,13 @@ void GameDllHooks::readStrategicMapFromFile(UiStrategicMapElement* mapData, cons
         data.readFile(miniMapFileHandle, &mapHeight, sizeof(mapHeight));
         data.readFile(miniMapFileHandle, &mapExtraSize, sizeof(mapExtraSize));
 
+        if (mapWidth < 2 || mapHeight < 2 || mapWidth > 0x4000 || mapHeight > 0x4000)
+        {
+            data.closeHandle(miniMapFileHandle);
+            data.deinitHandle(miniMapFileHandle);
+            return;
+        }
+
         unsigned int mapBufferSize = 3 * mapWidth * mapHeight;  // 3 channels for pixel
         uint8_t* mapBuffer = new uint8_t[mapBufferSize];
         data.readFile(miniMapFileHandle, mapBuffer, mapBufferSize);
@@ -3541,27 +3548,27 @@ void GameDllHooks::readStrategicMapFromFile(UiStrategicMapElement* mapData, cons
 
         const int screenWidth = data.cadPtr->surface.width;
         const int screenHeight = data.cadPtr->surface.height;
-        mapData->screenSurfaceWidth = screenWidth;
-        mapData->screenSurfaceHeight = screenHeight;
 
-        double scaleX = static_cast<double>(mapWidth) / screenWidth;
-
-        // Calculate real strategic map height
-        int miniMapScreenHeight = static_cast<int>(mapHeight / scaleX);
-        if (miniMapScreenHeight > screenHeight)
+        int viewWidth = screenWidth;
+        int viewHeight = static_cast<int>(static_cast<int64_t>(mapHeight) * screenWidth / mapWidth);
+        if (viewHeight > screenHeight)
         {
-            // If height is too big, calculate it via Y
-            scaleX = static_cast<double>(mapHeight) / screenHeight;
-            miniMapScreenHeight = screenHeight;
+            viewHeight = screenHeight;
+            viewWidth = static_cast<int>(static_cast<int64_t>(mapWidth) * screenHeight / mapHeight);
         }
-        double scaleY = static_cast<double>(mapHeight) / miniMapScreenHeight;
+        viewWidth = std::max(viewWidth, 1);
+        viewHeight = std::max(viewHeight, 1);
 
-        // Vertical offset from border
-        mapData->verticalCenterMargin = (screenHeight - miniMapScreenHeight) / 2;
+        mapData->viewWidth = viewWidth;
+        mapData->viewHeight = viewHeight;
+        mapData->verticalCenterMargin = (screenHeight - viewHeight) / 2;
 
-        // Buffer for future usage
-        mapData->srcBuf = (uint8_t*)data.fnNew(3 * screenWidth * screenHeight);
-        memset(mapData->srcBuf, 0, 3 * screenWidth * screenHeight);
+        const double scaleX = static_cast<double>(mapWidth) / viewWidth;
+        const double scaleY = static_cast<double>(mapHeight) / viewHeight;
+
+        // The game frees it when the strategic map is closed
+        mapData->srcBuf = (uint8_t*)data.fnNew(3 * viewWidth * viewHeight);
+        memset(mapData->srcBuf, 0, 3 * viewWidth * viewHeight);
 
         // Bilinear interpolation
         auto bilinearInterpolate = [&](double mapXScaled, double mapYScaled, uint8_t& rOut, uint8_t& gOut, uint8_t& bOut)
@@ -3594,25 +3601,27 @@ void GameDllHooks::readStrategicMapFromFile(UiStrategicMapElement* mapData, cons
                 bOut = static_cast<uint8_t>(bTL * wTL + bTR * wTR + bBL * wBL + bBR * wBR);
             };
 
-        for (int screenY = 0; screenY < miniMapScreenHeight; ++screenY)
+        for (int viewY = 0; viewY < viewHeight; ++viewY)
         {
-            int targetY = screenY + mapData->verticalCenterMargin;
-            for (int screenX = 0; screenX < screenWidth; ++screenX)
+            for (int viewX = 0; viewX < viewWidth; ++viewX)
             {
-                double mapXScaled = screenX * scaleX;
-                double mapYScaled = screenY * scaleY;
+                double mapXScaled = viewX * scaleX;
+                double mapYScaled = viewY * scaleY;
 
                 uint8_t r, g, b;
                 bilinearInterpolate(mapXScaled, mapYScaled, r, g, b);
 
-                int screenIndex = screenX + targetY * screenWidth;
-                mapData->srcBuf[3 * screenIndex + 0] = r;
-                mapData->srcBuf[3 * screenIndex + 1] = g;
-                mapData->srcBuf[3 * screenIndex + 2] = b;
+                int viewIndex = viewX + viewY * viewWidth;
+                mapData->srcBuf[3 * viewIndex + 0] = r;
+                mapData->srcBuf[3 * viewIndex + 1] = g;
+                mapData->srcBuf[3 * viewIndex + 2] = b;
             }
         }
 
         delete[] mapBuffer;
+
+        if (viewWidth < screenWidth)
+            hookStrategicMapClick(mapData);
 
         mapData->isMapLoaded = 1;
     }
@@ -3638,7 +3647,13 @@ void GameDllHooks::drawFogOnStrategicMap(UiStrategicMapElement* mapData, const F
     clip[3] += 8;
 
     // Calculate fog
-    const double scale = 64.0 * data.mapHeight / mapData->screenSurfaceWidth;
+    const int viewW = mapData->viewWidth;
+    const int viewH = mapData->viewHeight;
+    const int viewLeft = strategicMapLeft(mapData);
+    const int viewTop = mapData->verticalCenterMargin;
+    const int centerX = viewLeft + viewW / 2;
+
+    const double scale = 64.0 * data.mapHeight / viewW;
     const double scale2 = scale / 32.0;
 
     const auto getFogCount = [&](int index) -> int {
@@ -3650,21 +3665,24 @@ void GameDllHooks::drawFogOnStrategicMap(UiStrategicMapElement* mapData, const F
         return cnt;
         };
 
-    const int halfScreenW = mapData->screenSurfaceWidth / 2;
-    const int screenH = mapData->screenSurfaceHeight;
+    // The widened clip rect goes past the picture and the screen
+    const int xBegin = std::max(clip[0], viewLeft);
+    const int xEnd = std::min(clip[2], viewLeft + viewW);
+    const int yBegin = std::max(clip[1], viewTop);
+    const int yEnd = std::min(clip[3], viewTop + viewH);
 
-    for (int y = clip[1]; y < clip[3]; ++y)
+    for (int y = yBegin; y < yEnd; ++y)
     {
-        for (int x = clip[0]; x < clip[2]; ++x)
+        for (int x = xBegin; x < xEnd; ++x)
         {
-            const int dx = (x - halfScreenW) >> 1;
-            const int mapY1 = static_cast<int>((y + dx - mapData->verticalCenterMargin) * scale2);
-            const int mapY2 = static_cast<int>((y - dx - mapData->verticalCenterMargin) * scale2);
+            const int dx = (x - centerX) >> 1;
+            const int mapY1 = static_cast<int>((y + dx - viewTop) * scale2);
+            const int mapY2 = static_cast<int>((y - dx - viewTop) * scale2);
 
             if (mapY1 < 1 || mapY2 < 1 || mapY1 >= data.mapHeight - 1 || mapY2 >= data.mapWidth - 1)
                 continue;
 
-            uint8_t* src = &mapData->srcBuf[3 * x + 3 * mapData->screenSurfaceWidth * (screenH - y - 1)];
+            const uint8_t* src = &mapData->srcBuf[3 * ((x - viewLeft) + viewW * (viewH - 1 - (y - viewTop)))];
 
             int r = src[2];
             int gCol = src[1];
@@ -3690,12 +3708,12 @@ void GameDllHooks::drawFogOnStrategicMap(UiStrategicMapElement* mapData, const F
     }
 
     // Draw screen rectangle
-    int rectWidth = static_cast<int>(mapData->screenSurfaceWidth / scale);
-    int rectHeight = static_cast<int>(mapData->screenSurfaceHeight / scale);
+    int rectWidth = static_cast<int>(data.cadPtr->surface.width / scale);
+    int rectHeight = static_cast<int>(data.cadPtr->surface.height / scale);
 
-    int left = static_cast<int>(mapData->screenSurfaceWidth / 2 + data.mapPosX / scale);
+    int left = static_cast<int>(centerX + data.mapPosX / scale);
     int right = left + rectWidth - 1;
-    int bottom = static_cast<int>(mapData->verticalCenterMargin + data.mapPosY / scale);
+    int bottom = static_cast<int>(viewTop + data.mapPosY / scale);
     int top = bottom + rectHeight - 1;
 
     const int w = right - left + 1;
@@ -3708,8 +3726,8 @@ void GameDllHooks::drawFogOnStrategicMap(UiStrategicMapElement* mapData, const F
 
     // This value (1.2f) was found empirically
     data.drawPlaneCrosses(
-        mapData->screenSurfaceWidth / 2,
-        static_cast<int>(mapData->verticalCenterMargin * 1.2f),
+        centerX,
+        static_cast<int>(viewTop * 1.2f),
         static_cast<int>(scale)
     );
 
@@ -3719,8 +3737,8 @@ void GameDllHooks::drawFogOnStrategicMap(UiStrategicMapElement* mapData, const F
 
     reinterpret_cast<void(__thiscall*)(uintptr_t*, int, int, uint32_t, uint32_t)>(drawOverlay)(
         data.strategicMapOverlay,
-        mapData->screenSurfaceWidth / 2,
-        mapData->verticalCenterMargin,
+        centerX,
+        viewTop,
         static_cast<uint32_t>(scaleBits),
         static_cast<uint32_t>(scaleBits >> 32)
     );
@@ -3736,8 +3754,8 @@ void GameDllHooks::drawFogOnStrategicMap(UiStrategicMapElement* mapData, const F
 
         fn(
             obj,
-            vx + mapData->screenSurfaceWidth / 2 - vy,
-            mapData->verticalCenterMargin + ((vx + vy) >> 1)
+            vx + centerX - vy,
+            viewTop + ((vx + vy) >> 1)
         );
     }
 }
@@ -3748,13 +3766,12 @@ void GameDllHooks::drawScreenRectOnStrategicMap(UiStrategicMapElement* mapData, 
 
     auto drawRect = [&](int centerX, int centerY)
         {
-            const int width = mapData->screenSurfaceWidth;
-            const double scale = 64.0 * data.mapHeight / width;
+            const double scale = 64.0 * data.mapHeight / mapData->viewWidth;
 
-            int rectWidth = static_cast<int>(width / scale);
-            int rectHeight = static_cast<int>(mapData->screenSurfaceHeight / scale);
+            int rectWidth = static_cast<int>(g_moduleState->surface.width / scale);
+            int rectHeight = static_cast<int>(g_moduleState->surface.height / scale);
 
-            int left = static_cast<int>(width / 2 + centerX / scale);
+            int left = static_cast<int>(strategicMapLeft(mapData) + mapData->viewWidth / 2 + centerX / scale);
             int right = left + rectWidth - 1;
             int top = static_cast<int>(mapData->verticalCenterMargin + centerY / scale);
             int bottom = top + rectHeight - 1;
@@ -3781,6 +3798,43 @@ void GameDllHooks::drawPlaneCrossOnStrategicMap(PlaneData* mapData, const PlaneM
 
     data.drawHorLine(data.mapData, mapX - 2, mapY, 5, data.colors[mapData->teamId]);
     data.drawVertLine(data.mapData, mapX, mapY - 2, 5, data.colors[mapData->teamId]);
+}
+
+int GameDllHooks::strategicMapLeft(const UiStrategicMapElement* mapData)
+{
+    if (mapData->viewWidth <= 0)
+        return 0;
+
+    return std::max((g_moduleState->surface.width - mapData->viewWidth) / 2, 0);
+}
+
+void GameDllHooks::hookStrategicMapClick(UiStrategicMapElement* mapData)
+{
+    // Patching the vtable slot avoids a per-version address of the handler
+    auto* const slot = reinterpret_cast<uintptr_t*>(&mapData->vtable->handleCursorClick);
+    const uintptr_t hook = reinterpret_cast<uintptr_t>(&strategicMapClick);
+
+    if (*slot == hook)
+        return;
+
+    DWORD oldProtect;
+    if (!VirtualProtect(slot, sizeof(*slot), PAGE_READWRITE, &oldProtect))
+        return;
+
+    strategicMapClickOriginal_ = reinterpret_cast<decltype(strategicMapClickOriginal_)>(*slot);
+    *slot = hook;
+
+    VirtualProtect(slot, sizeof(*slot), oldProtect, &oldProtect);
+}
+
+void __fastcall GameDllHooks::strategicMapClick(UiStrategicMapElement* self, void* /*dummy*/, UiEvent* event)
+{
+    // The game's handler assumes the picture starts at x = 0
+    const int left = strategicMapLeft(self);
+
+    event->x -= left;
+    strategicMapClickOriginal_(self, event);
+    event->x += left;
 }
 
 void GameDllHooks::addUiElement(UiElementBase* elem, const AddUiElementData& data)
