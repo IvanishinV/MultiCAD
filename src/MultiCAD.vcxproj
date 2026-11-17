@@ -89,6 +89,7 @@
     <ClInclude Include="core\assets.h" />
     <ClInclude Include="core\AudioHelper.h" />
     <ClInclude Include="core\CursorMapping.h" />
+    <ClInclude Include="core\BinkVideo.h" />
     <ClInclude Include="core\cad.h" />
     <ClInclude Include="core\GameIni.h" />
     <ClInclude Include="core\ModInfo.h" />

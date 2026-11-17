@@ -28,6 +28,11 @@ static LPDIRECTDRAWSURFACE g_windowedSurface = nullptr;
 static S32 g_windowedSurfaceWidth = 0;
 static S32 g_windowedSurfaceHeight = 0;
 
+// The desktop primary these present to. directX.surface is g_windowedSurface instead,
+// the 16 bit surface of the game's size that it gets in the exclusive mode: the menus
+// lock it directly to copy video frames into.
+static LPDIRECTDRAWSURFACE g_primarySurface = nullptr;
+
 // Fullscreen as a window covering the monitor. The game still sees isFullScreen:
 // the exclusive 16 bit mode costs a software conversion on every unlock.
 static bool g_borderless = false;
@@ -311,7 +316,12 @@ void releaseDxSurface()
     g_presentPending = false;
     SetRectEmpty(&g_barsPicture);
 
+    // Only borrowed from g_windowedSurface outside the exclusive mode.
+    if (g_moduleState->directX.surface == g_windowedSurface)
+        g_moduleState->directX.surface = NULL;
+
     dxRelease(g_windowedSurface);
+    dxRelease(g_primarySurface);
     dxRelease(g_moduleState->directX.surface);
 }
 
@@ -588,12 +598,18 @@ bool initWindowDxSurface(S32 width, S32 height)
     desc.dwFlags = DDSD_CAPS;
     desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
 
-    if (FAILED(g_moduleState->directX.instance->CreateSurface(&desc, &g_moduleState->directX.surface, NULL)))
+    LPDIRECTDRAWSURFACE primary = NULL;
+    if (FAILED(g_moduleState->directX.instance->CreateSurface(&desc, &primary, NULL)))
     {
         return false;
     }
 
-    if (FAILED(g_moduleState->directX.surface->GetSurfaceDesc(&desc)))
+    if (isExclusiveFullScreen())
+        g_moduleState->directX.surface = primary;
+    else
+        g_primarySurface = primary;
+
+    if (FAILED(primary->GetSurfaceDesc(&desc)))
     {
         return false;
     }
@@ -611,21 +627,21 @@ bool initWindowDxSurface(S32 width, S32 height)
 
         if (FAILED(g_moduleState->directX.instance->CreateClipper(0, &clipper, NULL)))
         {
-            dxRelease(g_moduleState->directX.surface);
+            dxRelease(g_primarySurface);
             return false;
         }
 
         if (FAILED(clipper->SetHWnd(0, g_moduleState->hwnd)))
         {
             dxRelease(clipper);
-            dxRelease(g_moduleState->directX.surface);
+            dxRelease(g_primarySurface);
             return false;
         }
 
-        if (FAILED(g_moduleState->directX.surface->SetClipper(clipper)))
+        if (FAILED(g_primarySurface->SetClipper(clipper)))
         {
             dxRelease(clipper);
-            dxRelease(g_moduleState->directX.surface);
+            dxRelease(g_primarySurface);
             return false;
         }
 
@@ -649,10 +665,11 @@ bool initWindowDxSurface(S32 width, S32 height)
 
         if (FAILED(g_moduleState->directX.instance->CreateSurface(&offscreen, &g_windowedSurface, NULL)))
         {
-            dxRelease(g_moduleState->directX.surface);
+            dxRelease(g_primarySurface);
             return false;
         }
 
+        g_moduleState->directX.surface = g_windowedSurface;
         g_windowedSurfaceWidth = width;
         g_windowedSurfaceHeight = height;
 
@@ -1812,10 +1829,10 @@ static void presentWindowedSurface()
         OffsetRect(&destination, origin.x, origin.y);
     }
 
-    if (g_moduleState->directX.surface->Blt(&destination, g_windowedSurface, NULL, DDBLT_WAIT, NULL)
+    if (g_primarySurface->Blt(&destination, g_windowedSurface, NULL, DDBLT_WAIT, NULL)
         == DDERR_SURFACELOST)
     {
-        g_moduleState->directX.surface->Restore();
+        g_primarySurface->Restore();
         g_windowedSurface->Restore();
         SetRectEmpty(&g_barsPicture);
     }
@@ -1852,6 +1869,18 @@ void unlockDxSurface()
     }
 
     g_moduleState->surface.renderer = NULL;
+}
+
+// A frame the game wrote and unlocked without unlockDxSurface: the menus' videos.
+void presentExternalFrame()
+{
+    if (!g_windowedSurface || isExclusiveFullScreen())
+        return;
+
+    if (g_moduleState->surface.renderer == NULL)
+        presentWindowedSurface();
+    else
+        g_presentPending = true;
 }
 
 

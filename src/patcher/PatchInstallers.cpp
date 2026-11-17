@@ -3,6 +3,7 @@
 #include "AudioHelper.h"
 #include "UIFilter.h"
 #include "CursorMapping.h"
+#include "BinkVideo.h"
 #include "MapFile.h"
 #include "StatsReporter.h"
 #include "OutcomeHook.h"
@@ -147,6 +148,7 @@ bool InstallMenuPatches(TargetState& state, uintptr_t base, size_t size, const s
 
     CursorMapping::Install(module.base);
     MapFile::Install(module.base);
+    BinkVideo::Install(module.base);
 
     MenuDllHooks::init(module.base);
     state.patchEngine.emplace(

@@ -195,6 +195,12 @@ bool initWindowDxSurface(const S32 width, const S32 height);
  */
 bool getBorderlessView(RECT& view, S32& width, S32& height);
 
+/**
+ * Presents a frame the game wrote and unlocked itself, past unlockDxSurface:
+ * the menus copy video frames that way. Does nothing in the exclusive mode.
+ */
+void presentExternalFrame();
+
 
 
 // 0x10001420
