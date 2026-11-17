@@ -2405,15 +2405,10 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1006F120_rw()
 }
 
 // Draw-list record: +0 next (S16), +2 x, +4 y, +6 sort key, +8 owner, +C sprite, +10 palette.
-// Returns the node in the layer's draw list equal to `record` by the keys the game compares, or -1.
-static int findDrawListRecord_rw(GameGlobals* const g, const int layer, const uint8_t* const record)
+// Returns the node in the draw list starting at `index` equal to `record` by the keys the game compares, or -1.
+static int findDrawListRecord(const uint8_t* const nodes, int index, const uint8_t* const record)
 {
-    if (layer < 0 || layer >= 8)
-        return -1;
-
-    constexpr int kNodeCount = 8191;
-    const int* const heads = g->getPtr<int>(0x10A5D28);
-    const uint8_t* const nodes = g->getPtr<uint8_t>(0x107DD08);
+    constexpr int kNodeCount = 8192;
 
     const auto key = [](const uint8_t* r) {
         return std::tuple{ *reinterpret_cast<const int16_t*>(r + 6), *reinterpret_cast<const int16_t*>(r + 4),
@@ -2421,7 +2416,6 @@ static int findDrawListRecord_rw(GameGlobals* const g, const int layer, const ui
     };
     const auto wanted = key(record);
 
-    int index = heads[layer];
     for (int guard = 0; index >= 0 && index < kNodeCount && guard < kNodeCount; ++guard)
     {
         const uint8_t* const node = nodes + index * 20;
@@ -2437,7 +2431,7 @@ static int findDrawListRecord_rw(GameGlobals* const g, const int layer, const ui
 
 // Objects re-register unchanged records while the view scrolls. The game checks for duplicates only in the
 // pending list, so each one marked its whole sprite box dirty. Records already in the draw list are skipped.
-int __declspec(noinline) __cdecl GameDllHooks::sub_100981B0_rw(int layer, const uint8_t* record)
+int GameDllHooks::addDrawListRecord(const DrawListAddresses& a, const int layer, const uint8_t* const record)
 {
     auto* const g = globals_;
 
@@ -2450,19 +2444,22 @@ int __declspec(noinline) __cdecl GameDllHooks::sub_100981B0_rw(int layer, const 
     const int x1 = recordX + sprite->x + sprite->width - 1;
     const int y1 = recordY + sprite->y + sprite->height - 1;
 
-    const int scrollX = g->getValue<int>(0x10A950C);
-    const int scrollY = g->getValue<int>(0x10A9508);
-    if (x0 > g->getValue<int>(0x10A5D58) - scrollX || y0 > g->getValue<int>(0x10A5D5C) - scrollY
-        || x1 < g->getValue<int>(0x10A5D50) - scrollX || y1 < g->getValue<int>(0x10A5D54) - scrollY)
+    const int* const screen = g->getPtr<int>(a.screenRect);
+    const int scrollX = g->getValue<int>(a.scrollX);
+    const int scrollY = g->getValue<int>(a.scrollY);
+    if (x0 > screen[2] - scrollX || y0 > screen[3] - scrollY || x1 < screen[0] - scrollX || y1 < screen[1] - scrollY)
         return -1;
 
-    const int existing = findDrawListRecord_rw(g, layer, record);
-    if (existing != -1)
-        return existing;
+    if (layer >= 0 && layer < 8)
+    {
+        const int existing = findDrawListRecord(g->getPtr<uint8_t>(a.nodes), g->getPtr<int>(a.drawHeads)[layer], record);
+        if (existing != -1)
+            return existing;
+    }
 
-    const int index = g->getFn<int(__cdecl)(int, const uint8_t*)>(0x97950)(layer, record);
+    const int index = g->getFn<int(__cdecl)(int, const uint8_t*)>(a.fnInsert)(layer, record);
     if (index != -1)
-        sub_10055E00(g->getPtr<int>(0x107C2E8), nullptr, 1, x0, y0, x1, y1);
+        sub_10055E00(g->getPtr<int>(a.dirtyGrid), nullptr, 1, x0, y0, x1, y1);
 
     return index;
 }

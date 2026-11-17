@@ -516,6 +516,33 @@ constexpr bool ValidateUiTraits()
         A.screenWidth;
 }
 
+template<GameVersion Version>
+struct DrawListTraits;
+
+struct DrawListAddresses
+{
+    uintptr_t drawHeads;    // int[8]: first node of each layer's draw list
+    uintptr_t nodes;        // 8192 records of 20 bytes
+    uintptr_t fnInsert;     // inserts a record into the layer's pending list
+    uintptr_t screenRect;   // int left, top, right, bottom
+    uintptr_t scrollX;
+    uintptr_t scrollY;
+    uintptr_t dirtyGrid;
+};
+
+//                                                                                    drawHeads  nodes      fnInsert  screenRect scrollX    scrollY    dirtyGrid
+template<> struct DrawListTraits<GameVersion::SS_V1_0>            { static constexpr DrawListAddresses addresses{ 0x368840,  0x340820,  0x60B60,  0x368868,  0x36C024,  0x36C020,  0x33EE20  }; };
+template<> struct DrawListTraits<GameVersion::SS_HD_V1_1_RU>      { static constexpr DrawListAddresses addresses{ 0x368840,  0x340820,  0x60B60,  0x368868,  0x36C024,  0x36C020,  0x39A000  }; };
+template<> struct DrawListTraits<GameVersion::SS_V1_2>            { static constexpr DrawListAddresses addresses{ 0x37B198,  0x353178,  0x6F5A0,  0x37B1C0,  0x37E97C,  0x37E978,  0x351778  }; };
+template<> struct DrawListTraits<GameVersion::SS_GOLD_DE>         { static constexpr DrawListAddresses addresses{ 0x37B100,  0x3530E0,  0x6F730,  0x37B128,  0x37E8E4,  0x37E8E0,  0x3516E0  }; };
+template<> struct DrawListTraits<GameVersion::SS_GOLD_EN>         { static constexpr DrawListAddresses addresses{ 0x37B148,  0x353128,  0x6CE60,  0x37B16C,  0x37E924,  0x37E920,  0x351728  }; };
+template<> struct DrawListTraits<GameVersion::SS_GOLD_FR>         { static constexpr DrawListAddresses addresses{ 0x37F120,  0x357100,  0x6F740,  0x37F148,  0x382904,  0x382900,  0x355700  }; };
+template<> struct DrawListTraits<GameVersion::SS_GOLD_HD_1_2_INT> { static constexpr DrawListAddresses addresses{ 0x37B148,  0x353128,  0x6CE60,  0x37B16C,  0x37E924,  0x37E920,  0x3AD000  }; };
+template<> struct DrawListTraits<GameVersion::SS_2>               { static constexpr DrawListAddresses addresses{ 0x1066950, 0x103E930, 0x9A750,  0x1066978, 0x106A134, 0x106A130, 0x103CF10 }; };
+template<> struct DrawListTraits<GameVersion::SS_RW_V2_3>         { static constexpr DrawListAddresses addresses{ 0x10A5D28, 0x107DD08, 0x97950,  0x10A5D50, 0x10A950C, 0x10A9508, 0x107C2E8 }; };
+template<> struct DrawListTraits<GameVersion::SS_RW_V2_4>         { static constexpr DrawListAddresses addresses{ 0x10A5D28, 0x107DD08, 0x97950,  0x10A5D50, 0x10A950C, 0x10A9508, 0x107C2E8 }; };
+template<> struct DrawListTraits<GameVersion::SS_BLACK_GOLD>      { static constexpr DrawListAddresses addresses{ 0x1095ED8, 0x106DEB8, 0x97920,  0x1095F00, 0x10996BC, 0x10996B8, 0x106C498 }; };
+
 
 constexpr uint32_t kRowStrideOldDwordSize = 0x10;
 constexpr uint32_t kRowStrideOldShift = 6;
@@ -1248,7 +1275,6 @@ public:
     static void __declspec(noinline) __stdcall  sub_1006F120_hd_v1_1();
     static void __declspec(noinline) __stdcall  sub_1006F120_v2_2();    // SS 2
     static void __declspec(noinline) __stdcall  sub_1006F120_rw();      // SS:RW
-    static int  __declspec(noinline) __cdecl    sub_100981B0_rw(int layer, const uint8_t* record);  // SS:RW v2.4
     static void __declspec(noinline) __stdcall  sub_1006F120_bg();      // Black Gold
     static void __declspec(noinline) __cdecl    sub_10099E01(void* mem);
     static void __declspec(noinline) __cdecl    sub_10099E01_de(void* mem);
@@ -1277,6 +1303,13 @@ public:
     // Writes the PrintScreen .tga screenshot. The original converts each row in a 1024 pixel stack buffer,
     // which overflows at wider resolutions. Exists in SS2, SS:RW and Black Gold
     static void __declspec(noinline) __cdecl    writeScreenshotTga(GameFile* file);
+
+    // Skips redrawing unchanged objects while scrolling (sub_1006D6E0 in SS Gold en)
+    template<GameVersion V>
+    static int  __declspec(noinline) __cdecl    addDrawListRecord_ver(int layer, const uint8_t* record)
+    {
+        return addDrawListRecord(DrawListTraits<V>::addresses, layer, record);
+    }
 
     // Template functions to disable/enable in-game UI
     template<GameVersion V>
@@ -1419,6 +1452,8 @@ private:
 
     static void drawFogOnWorld(const FogDrawData& data);
     static void drawFogOnWorld_v2(const FogDrawData& data);
+
+    static int  addDrawListRecord(const DrawListAddresses& addresses, int layer, const uint8_t* record);
 
     // Common functions to process strategic map
     static void readStrategicMapFromFile(UiStrategicMapElement* mapData, const ReadStrategicMapData& data);

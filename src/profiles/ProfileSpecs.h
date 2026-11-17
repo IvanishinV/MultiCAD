@@ -82,6 +82,8 @@ const std::array hooks_game_ss_gold_en
     HookSpec{0x6B2C0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006B2C0)},
     HookSpec{0x6D940, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006D940)},
     HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x6D6E0, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Fixes a null pointer dereference (issue reported via dump from Иван 'Alee' Петров)
     HookSpec{0x3E7B0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1003E7B0)},
@@ -186,6 +188,8 @@ const std::array hooks_game_ss_gold_de_ru
     //HookSpec{0x6B2C0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006B2C0)},
     //HookSpec{0x6D940, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006D940)},
     HookSpec{0x71A00, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_de)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x6FFA0, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Fixes a null pointer dereference (issue reported via dump from Иван 'Alee' Петров)
     HookSpec{0x3FB20, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1003E7B0_de)},
@@ -289,6 +293,8 @@ const std::array hooks_game_ss_gold_fr
     //HookSpec{0x6B2C0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006B2C0)},
     //HookSpec{0x6D940, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006D940)},
     HookSpec{0x71A10, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_fr)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x6FFB0, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Fixes a null pointer dereference (issue reported via dump from Иван 'Alee' Петров)
     HookSpec{0x3FB20, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1003E7B0_fr)},
@@ -392,6 +398,8 @@ const std::array hooks_game_ss_gold_hd_v1_2
     HookSpec{0x6B2C0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006B2C0_hd)},
     HookSpec{0x6D940, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006D940_hd)},
     HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_hd_v1_2)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x6D6E0, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     HookSpec{0x3E7B0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1003E7B0)},
     HookSpec{0x1D240, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1001D240)},
@@ -473,6 +481,8 @@ const std::array hooks_game_ss_ru
     //HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120)},
     HookSpec{0x5F0A0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006DC40)},
     HookSpec{0x62DC0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_v1_0_ru)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x613F0, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Hooks for disabling UI via shortcut
     HookSpec{0x5F2C0, reinterpret_cast<uintptr_t>(&GameDllHooks::addUiElement_ver<V>)},
@@ -555,6 +565,8 @@ const std::array hooks_game_ss_hd_v1_1
     //HookSpec{0x6D940, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006D940)},
     //HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120)},
     HookSpec{0x62DC0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_hd_v1_1)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x613F0, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Hooks for disabling UI via shortcut
     HookSpec{0x5F2C0, reinterpret_cast<uintptr_t>(&GameDllHooks::addUiElement_ver<V>)},
@@ -638,6 +650,8 @@ const std::array hooks_game_ss_cd_en
     //HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120)},
     HookSpec{0x6DA90, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006DC40)},
     HookSpec{0x71850, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_v1_2_en)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x6FE30, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Hooks for disabling UI via shortcut
     HookSpec{0x6DCB0, reinterpret_cast<uintptr_t>(&GameDllHooks::addUiElement_ver<V>)},
@@ -721,6 +735,8 @@ const std::array hooks_game_ss_2_v2_2
     //HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120)},
     HookSpec{0x986A0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006DC40)},
     HookSpec{0x9CCF0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_v2_2)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x9B040, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Fixes an original bug and a new one caused by changed resolution. See functions' description
     HookSpec{0xAC870, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_100AC870)},
@@ -816,6 +832,8 @@ const std::array hooks_game_ss_rw_v2_3
     //HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120)},
     HookSpec{0x95880, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006DC40)},
     HookSpec{0x99E10, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_rw)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x981B0, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Fixes an original bug and a new one caused by changed resolution. See functions' description
     HookSpec{0xA8AF0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_100A8AF0_v2_3)},
@@ -871,7 +889,7 @@ const std::array hooks_game_ss_rw_v2_4
     HookSpec{0x95880, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006DC40)},
     HookSpec{0x99E10, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_rw)},
     // Skips redrawing unchanged objects while scrolling
-    HookSpec{0x981B0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_100981B0_rw)},
+    HookSpec{0x981B0, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Fixes an original bug and a new one caused by changed resolution. See functions' description
     HookSpec{0xA8AF0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_100A8AF0_v2_4)},
@@ -992,6 +1010,8 @@ const std::array hooks_game_black_gold
     //HookSpec{0x6F120, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120)},
     HookSpec{0x95850, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006DC40)},
     HookSpec{0x99DE0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006F120_bg)},
+    // Skips redrawing unchanged objects while scrolling
+    HookSpec{0x98180, reinterpret_cast<uintptr_t>(&GameDllHooks::addDrawListRecord_ver<V>)},
 
     // Fixes an original bug and a new one caused by changed resolution. See functions' description
     HookSpec{0xA8AC0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_100A8AF0_bg)},
