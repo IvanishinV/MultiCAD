@@ -102,9 +102,16 @@ static RECT getBorderlessRect()
     return rect;
 }
 
-// Black bars around a picture with another aspect ratio than the screen.
+// The picture the bars were last filled around; empty after the surfaces change.
+static RECT g_barsPicture = {};
+
+// Black bars around a picture with another aspect ratio than the screen. GDI fills them:
+// a color fill Blt on the primary returns DD_OK but never reaches the screen.
 static void fillBorderlessBars(const RECT& picture)
 {
+    if (EqualRect(&picture, &g_barsPicture))
+        return;
+
     RECT client;
     ZeroMemory(&client, sizeof(RECT));
     GetClientRect(g_moduleState->hwnd, &client);
@@ -112,26 +119,30 @@ static void fillBorderlessBars(const RECT& picture)
     POINT origin;
     ZeroMemory(&origin, sizeof(POINT));
     ClientToScreen(g_moduleState->hwnd, &origin);
-    OffsetRect(&client, origin.x, origin.y);
+
+    RECT inner = picture;
+    OffsetRect(&inner, -origin.x, -origin.y);
 
     const RECT bars[] =
     {
-        { client.left, client.top, picture.left, client.bottom },
-        { picture.right, client.top, client.right, client.bottom },
-        { picture.left, client.top, picture.right, picture.top },
-        { picture.left, picture.bottom, picture.right, client.bottom },
+        { client.left, client.top, inner.left, client.bottom },
+        { inner.right, client.top, client.right, client.bottom },
+        { inner.left, client.top, inner.right, inner.top },
+        { inner.left, inner.bottom, inner.right, client.bottom },
     };
 
-    DDBLTFX fx;
-    ZeroMemory(&fx, sizeof(DDBLTFX));
-    fx.dwSize = sizeof(DDBLTFX);
+    const HDC dc = GetDC(g_moduleState->hwnd);
+    if (!dc)
+        return;
 
     for (const RECT& bar : bars)
     {
-        RECT copy = bar;
         if (!IsRectEmpty(&bar))
-            g_moduleState->directX.surface->Blt(&copy, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &fx);
+            FillRect(dc, &bar, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
     }
+
+    ReleaseDC(g_moduleState->hwnd, dc);
+    g_barsPicture = picture;
 }
 
 bool getBorderlessView(RECT& view, S32& width, S32& height)
@@ -169,6 +180,10 @@ static LRESULT CALLBACK borderlessWndProc(HWND hwnd, UINT msg, WPARAM wParam, LP
         const LONG y = std::clamp<LONG>(MulDiv(point.y - view.top, height, view.bottom - view.top), 0, height - 1);
         lParam = MAKELPARAM(x, y);
     }
+
+    // Repainted or resized: the bars may hold anything, fill them on the next present.
+    if (msg == WM_PAINT || msg == WM_SIZE || msg == WM_ACTIVATEAPP)
+        SetRectEmpty(&g_barsPicture);
 
     return IsWindowUnicode(hwnd)
         ? CallWindowProcW(g_gameWndProc, hwnd, msg, wParam, lParam)
@@ -294,6 +309,7 @@ void releaseDxSurface()
         KillTimer(g_moduleState->hwnd, kPresentTimerId);
 
     g_presentPending = false;
+    SetRectEmpty(&g_barsPicture);
 
     dxRelease(g_windowedSurface);
     dxRelease(g_moduleState->directX.surface);
@@ -1801,6 +1817,7 @@ static void presentWindowedSurface()
     {
         g_moduleState->directX.surface->Restore();
         g_windowedSurface->Restore();
+        SetRectEmpty(&g_barsPicture);
     }
 
     g_lastPresent = queryCounter();
