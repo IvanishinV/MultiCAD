@@ -152,6 +152,9 @@ const std::array patches_game_ss_gold_en
     PatchSpec{0x7FE63, {0xBA}},             // mov edx, offset yBottom
     PatchSpec{0x7FE68, {0x3B, 0x4A, 0xFC}}, // cmp ecx, [edx-4]     // screen height
     PatchSpec{0x7FE6D, {0x3B, 0x02}},       // cmp eax, [edx]       // screen width
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x71165, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_gold_en
@@ -257,6 +260,9 @@ const std::array patches_game_ss_gold_de_ru
     PatchSpec{0x82AA5, {0xBA}},
     PatchSpec{0x82AAA, {0x3B, 0x4A, 0xFC}},
     PatchSpec{0x82AAF, {0x3B, 0x02}},
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x739CC, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_gold_ru
@@ -362,6 +368,9 @@ const std::array patches_game_ss_gold_fr
     PatchSpec{0x82EB5, {0xBA}},             // mov edx, offset yBottom
     PatchSpec{0x82EBA, {0x3B, 0x4A, 0xFC}}, // cmp ecx, [edx-4]     // screen height
     PatchSpec{0x82EBF, {0x3B, 0x02}},       // cmp eax, [edx]       // screen width
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x739EC, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_gold_fr
@@ -438,6 +447,9 @@ const std::array patches_game_ss_gold_hd_v1_2
     // Part fix since the original HD mod already implemented this
     PatchSpec{0x71E29, {kRowStrideShift}},
     PatchSpec{0x71E55, PatchSpec::to_bytes(kRowStrideByteSize)},
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x71165, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_gold_hd_v1_2
@@ -529,6 +541,9 @@ const std::array patches_game_ss_ru
     PatchSpec{0x73157, {0xBA}},
     PatchSpec{0x7315C, {0x3B, 0x4A, 0xFC}},
     PatchSpec{0x73161, {0x3B, 0x02}},
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x64D50, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_ru
@@ -601,6 +616,9 @@ const std::array patches_game_ss_hd_v1_1
     // Part fix since the original HD mod already implemented this
     PatchSpec{0x94672, {kRowStrideShift}},
     PatchSpec{0x946A1, PatchSpec::to_bytes(kRowStrideByteSize)},
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x64D50, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_hd_v1_1_ru
@@ -698,6 +716,9 @@ const std::array patches_game_ss_cd_en
     PatchSpec{0x82A57, {0xBA}},
     PatchSpec{0x82A5C, {0x3B, 0x4A, 0xFC}},
     PatchSpec{0x82A61, {0x3B, 0x02}},
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x73840, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_cd_en
@@ -801,6 +822,9 @@ const std::array patches_game_ss_2_v2_2
     PatchSpec{0xB3600, {0xB9}},             // mov ecx, offset yBottom
     PatchSpec{0xB3605, {0x3B, 0x41, 0xFC}}, // cmp eax, [ecx-4]     // screen height
     PatchSpec{0xB360A, {0x3B, 0x39}},       // cmp edi, [ecx]       // screen width
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x9F170, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_2_v2_2
@@ -953,6 +977,9 @@ const std::array patches_game_ss_rw_v2_4
     PatchSpec{0xAF890, {0xB9}},             // mov ecx, offset yBottom
     PatchSpec{0xAF895, {0x3B, 0x41, 0xFC}}, // cmp eax, [ecx-4]     // screen height
     PatchSpec{0xAF89A, {0x3B, 0x39}},       // cmp edi, [ecx]       // screen width
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x9C000, {0x8D}},             // jg -> jge
 };
 
 const std::array hooks_menu_ss_rw_v2_4
@@ -1075,6 +1102,9 @@ const std::array patches_game_black_gold
     PatchSpec{0xAF870, {0xB9}},             // mov ecx, offset yBottom
     PatchSpec{0xAF875, {0x3B, 0x41, 0xFC}}, // cmp eax, [ecx-4]     // screen height
     PatchSpec{0xAF87A, {0x3B, 0x39}},       // cmp edi, [ecx]       // screen width
+
+    // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
+    PatchSpec{0x9BFD0, {0x8D}},             // jg -> jge
 };
 
 
