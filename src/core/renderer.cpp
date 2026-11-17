@@ -10,6 +10,8 @@
 #include "CodePatcher.h"
 #include "UIFilter.h"
 
+#include <emmintrin.h>
+
 #ifdef _DEBUG
 #include <format>
 #include <cassert>
@@ -4578,6 +4580,39 @@ void drawMainSurfaceVanishingPaletteSprite(S32 x, S32 y, const S32 vanishOffset,
     }
 }
 
+// Fills a sprite run with one pixel. Runs are short (fill runs average about 2 pixels), and
+// std::fill_n compiles to rep stos, whose start-up costs more than the stores themselves.
+// Two overlapping stores per size class write exactly [pixels, pixels + count).
+static inline void fillPixelRun(Pixel* const pixels, const ptrdiff_t count, const Pixel pixel)
+{
+    if (count < 2)
+    {
+        if (count == 1)
+            pixels[0] = pixel;
+        return;
+    }
+
+    const DoublePixel doublePixel = pixel * 0x10001u;
+    if (count < 4)
+    {
+        std::memcpy(pixels, &doublePixel, sizeof(doublePixel));
+        std::memcpy(pixels + count - 2, &doublePixel, sizeof(doublePixel));
+        return;
+    }
+
+    const __m128i value = _mm_set1_epi32((int)doublePixel);
+    if (count < 8)
+    {
+        _mm_storel_epi64((__m128i*)pixels, value);
+        _mm_storel_epi64((__m128i*)(pixels + count - 4), value);
+        return;
+    }
+
+    for (ptrdiff_t i = 0; i + 8 < count; i += 8)
+        _mm_storeu_si128((__m128i*)(pixels + i), value);
+    _mm_storeu_si128((__m128i*)(pixels + count - 8), value);
+}
+
 // 0x1000579c
 void drawBackSurfacePalletteSprite(S32 x, S32 y, const Pixel* const palette, const ImagePaletteSprite* const sprite)
 {
@@ -4722,7 +4757,7 @@ void drawBackSurfacePalletteSprite(S32 x, S32 y, const Pixel* const palette, con
                         {
                             const Pixel pixel = palette[indx];
 
-                            std::fill_n(sx, availCount, pixel);
+                            fillPixelRun(sx, availCount, pixel);
                         }
 
                         pixels = (ImagePaletteSpritePixel*)((Addr)pixels + sizeof(ImagePaletteSpritePixel));
