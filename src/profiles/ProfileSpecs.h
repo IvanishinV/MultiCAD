@@ -155,6 +155,10 @@ const std::array patches_game_ss_gold_en
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x71165, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x59409, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_gold_en
@@ -263,6 +267,10 @@ const std::array patches_game_ss_gold_de_ru
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x739CC, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x5BA29, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_gold_ru
@@ -371,6 +379,10 @@ const std::array patches_game_ss_gold_fr
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x739EC, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x5B9D9, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_gold_fr
@@ -450,6 +462,10 @@ const std::array patches_game_ss_gold_hd_v1_2
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x71165, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x59409, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_gold_hd_v1_2
@@ -544,6 +560,10 @@ const std::array patches_game_ss_ru
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x64D50, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x4D28B, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_ru
@@ -619,6 +639,10 @@ const std::array patches_game_ss_hd_v1_1
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x64D50, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x4D28B, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_hd_v1_1_ru
@@ -719,6 +743,10 @@ const std::array patches_game_ss_cd_en
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x73840, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x5B78B, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_cd_en
@@ -825,6 +853,10 @@ const std::array patches_game_ss_2_v2_2
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x9F170, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x7F985, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_2_v2_2
@@ -980,6 +1012,10 @@ const std::array patches_game_ss_rw_v2_4
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x9C000, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x7D8C5, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 const std::array hooks_menu_ss_rw_v2_4
@@ -1105,6 +1141,10 @@ const std::array patches_game_black_gold
 
     // Fixes a crash after the cursor was below the screen: its background copy read a row past the screen
     PatchSpec{0x9BFD0, {0x8D}},             // jg -> jge
+
+    // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
+    // (now + deadline) / 2 lost the carry of the sum
+    PatchSpec{0x7D895, {0xD8}},             // shr eax, 1 -> rcr eax, 1
 };
 
 
