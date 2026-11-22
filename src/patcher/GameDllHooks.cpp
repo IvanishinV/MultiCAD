@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "GameDllHooks.h"
 #include "UiFilter.h"
+#include "GameIni.h"
 #include "types.h"
 
 #include <bit>
@@ -4124,6 +4125,24 @@ void GameDllHooks::dispatchMouseMoveEvent(const DispatchMouseMoveEventData& data
     }
 }
 
+// Key pressed with Alt to toggle the UI: [Game] UIToggleKey, a letter or digit.
+// Anything else, or no line, keeps the default Alt + Y.
+static int uiToggleKey()
+{
+    static const int key = []
+    {
+        const std::string value = GameIni::Read("Game", "UIToggleKey");
+        if (value.size() == 1)
+        {
+            const char c = static_cast<char>(toupper(static_cast<unsigned char>(value[0])));
+            if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))
+                return static_cast<int>(c);
+        }
+        return static_cast<int>('Y');
+    }();
+    return key;
+}
+
 int __declspec(noinline) __cdecl     GameDllHooks::dispatchWndMessage(const DispatchWndMessageData& data)
 {
     const int a2 = data.a2;
@@ -4254,11 +4273,11 @@ int __declspec(noinline) __cdecl     GameDllHooks::dispatchWndMessage(const Disp
             if (data.multiByteToWideCharOr)
                 writeEventToRingBuffer('/UTF', a3 + 0x1000000, *mouseX, *mouseY);
 
-            // ALT + E toggle UI
+            // Alt + UIToggleKey toggles the UI
             if (a3 == VK_MENU)
                 altPressed = true;
 
-            if (altPressed && a3 == 'Y')
+            if (altPressed && a3 == uiToggleKey())
             {
                 bool newState = !GetUIFilter().isEnabled();
                 GetUIFilter().setEnabled(newState);

@@ -107,6 +107,12 @@ You can temporarily disable or enable the in-game UI overlay by pressing:
 
 This can be useful when taking screenshots or when the UI interferes with gameplay.
 
+To use another key with Alt, set a letter or digit in the `[Game]` section:
+> ```ini
+> [Game]
+> UIToggleKey=H
+> ```
+
 ### Mod Name and Version
 
 *For mod authors.* Declare your mod so the splash and match reports show the
