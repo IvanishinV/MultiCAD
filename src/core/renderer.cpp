@@ -9,8 +9,10 @@
 #include "MemoryRelocator.h"
 #include "CodePatcher.h"
 #include "UIFilter.h"
+#include "ScaledPresenter.h"
 
 #include <emmintrin.h>
+#include <cctype>
 
 #ifdef _DEBUG
 #include <format>
@@ -36,6 +38,30 @@ static LPDIRECTDRAWSURFACE g_primarySurface = nullptr;
 // Fullscreen as a window covering the monitor. The game still sees isFullScreen:
 // the exclusive 16 bit mode costs a software conversion on every unlock.
 static bool g_borderless = false;
+
+// "[Game] Scaling": how a picture of another size than its place on screen is shown.
+enum class Scaling { Smooth, Sharp, Stretch };
+
+static Scaling g_scaling = Scaling::Smooth;
+
+static Scaling readScaling()
+{
+    std::string value = GameIni::Read("Game", "Scaling");
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](const unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    if (value == "sharp")
+        return Scaling::Sharp;
+
+    if (value == "stretch")
+        return Scaling::Stretch;
+
+    // SmoothScaling=0 is the older spelling of Scaling=stretch.
+    if (value.empty() && GameIni::Read("Game", "SmoothScaling") == "0")
+        return Scaling::Stretch;
+
+    return Scaling::Smooth;
+}
 
 static bool isExclusiveFullScreen()
 {
@@ -287,6 +313,7 @@ bool initDxInstance(const HWND hwnd, const bool fullscreen)
 
     // "[Game] Borderless=0" keeps the exclusive mode.
     g_borderless = fullscreen && GameIni::Read("Game", "Borderless") != "0";
+    g_scaling = readScaling();
 
     if (FAILED(g_moduleState->directX.instance->SetCooperativeLevel(hwnd,
         fullscreen && !g_borderless ? (DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) : DDSCL_NORMAL)))
@@ -315,6 +342,7 @@ void releaseDxSurface()
 
     g_presentPending = false;
     SetRectEmpty(&g_barsPicture);
+    ScaledPresenter::Release();
 
     // Only borrowed from g_windowedSurface outside the exclusive mode.
     if (g_moduleState->directX.surface == g_windowedSurface)
@@ -1806,6 +1834,44 @@ bool lockDxSurface()
     return false;
 }
 
+// `picture` in screen coordinates. False when it is 1:1 or Direct3D is unavailable:
+// the caller blits.
+static bool presentScaledSurface(const RECT& picture)
+{
+    const bool scaled = picture.right - picture.left != g_windowedSurfaceWidth
+                     || picture.bottom - picture.top != g_windowedSurfaceHeight;
+
+    if (g_scaling == Scaling::Stretch || !scaled)
+    {
+        if (ScaledPresenter::IsActive())
+            ScaledPresenter::Release();
+
+        return false;
+    }
+
+    DDSURFACEDESC desc;
+    ZeroMemory(&desc, sizeof(DDSURFACEDESC));
+    desc.dwSize = sizeof(DDSURFACEDESC);
+
+    if (FAILED(g_windowedSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY, NULL)))
+        return false;
+
+    POINT origin;
+    ZeroMemory(&origin, sizeof(POINT));
+    ClientToScreen(g_moduleState->hwnd, &origin);
+
+    RECT inClient = picture;
+    OffsetRect(&inClient, -origin.x, -origin.y);
+
+    const bool presented = ScaledPresenter::Present(g_moduleState->hwnd, desc.lpSurface, desc.lPitch,
+                                                    g_windowedSurfaceWidth, g_windowedSurfaceHeight, inClient,
+                                                    g_scaling == Scaling::Sharp ? ScaledPresenter::Filter::Sharp
+                                                                                : ScaledPresenter::Filter::Smooth);
+
+    g_windowedSurface->Unlock(NULL);
+    return presented;
+}
+
 static void presentWindowedSurface()
 {
     // The clipper keeps this inside the window; the blit converts format.
@@ -1815,8 +1881,18 @@ static void presentWindowedSurface()
     if (g_borderless)
     {
         destination = getBorderlessRect();
-        fillBorderlessBars(destination);
         updateBorderlessCursorClip(destination);
+
+        if (presentScaledSurface(destination))
+        {
+            // It drew the bars as well: fill them again if the blit takes over.
+            SetRectEmpty(&g_barsPicture);
+            g_lastPresent = queryCounter();
+            g_presentPending = false;
+            return;
+        }
+
+        fillBorderlessBars(destination);
     }
     else
     {

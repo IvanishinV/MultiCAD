@@ -29,7 +29,7 @@
     <TargetName>cadMulti</TargetName>
     <OutDir>$(SolutionDir)\bin\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)\obj\$(Platform)\$(Configuration)\</IntDir>
-    <IncludePath>$(ProjectDir)core;$(ProjectDir)ui;$(ProjectDir)patcher;$(ProjectDir)profiles;$(ProjectDir)stats;$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir)core;$(ProjectDir)ui;$(ProjectDir)patcher;$(ProjectDir)profiles;$(ProjectDir)stats;$(IntDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <UseDebugLibraries>true</UseDebugLibraries>
@@ -81,9 +81,15 @@
       <SubSystem>Windows</SubSystem>
       <EnableUAC>false</EnableUAC>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(CoreLibraryDependencies);%(AdditionalDependencies);ddraw.lib;dxguid.lib</AdditionalDependencies>
+      <AdditionalDependencies>$(CoreLibraryDependencies);%(AdditionalDependencies);ddraw.lib;dxguid.lib;d3d11.lib</AdditionalDependencies>
       <AdditionalOptions>/NOIMPLIB %(AdditionalOptions)</AdditionalOptions>
     </Link>
+    <FxCompile>
+      <ShaderModel>4.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <HeaderFileOutput>$(IntDir)%(Filename).h</HeaderFileOutput>
+      <ObjectFileOutput></ObjectFileOutput>
+    </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="core\assets.h" />
@@ -96,6 +102,7 @@
     <ClInclude Include="core\pch.h" />
     <ClInclude Include="core\renderer.h" />
     <ClInclude Include="core\resource.h" />
+    <ClInclude Include="core\ScaledPresenter.h" />
     <ClInclude Include="core\ScreenConfig.h" />
     <ClInclude Include="core\types.h" />
     <ClInclude Include="core\util.h" />
@@ -135,6 +142,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="core\renderer.cpp" />
+    <ClCompile Include="core\ScaledPresenter.cpp" />
     <ClCompile Include="core\ScreenConfig.cpp" />
     <ClCompile Include="core\util.cpp" />
     <ClCompile Include="main.cpp" />
@@ -149,6 +157,16 @@
     <ClCompile Include="ui\UIFilter.cpp" />
     <ClCompile Include="ui\ResolutionDialog.cpp" />
     <ClCompile Include="ui\ResolutionVerifier.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="core\ScaledPresentPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <VariableName>g_scaledPresentPS</VariableName>
+    </FxCompile>
+    <FxCompile Include="core\ScaledPresentVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <VariableName>g_scaledPresentVS</VariableName>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="MultiCAD.rc" />

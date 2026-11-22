@@ -69,6 +69,9 @@
     <ClInclude Include="core\renderer.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
+    <ClInclude Include="core\ScaledPresenter.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
     <ClInclude Include="core\resource.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
@@ -179,6 +182,9 @@
     <ClCompile Include="core\renderer.cpp">
       <Filter>Source Files\Core</Filter>
     </ClCompile>
+    <ClCompile Include="core\ScaledPresenter.cpp">
+      <Filter>Source Files\Core</Filter>
+    </ClCompile>
     <ClCompile Include="stats\OutcomeHook.cpp">
       <Filter>Source Files\Stats</Filter>
     </ClCompile>
@@ -212,6 +218,14 @@
     <ClCompile Include="patcher\PatchInstallers.cpp">
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="core\ScaledPresentPS.hlsl">
+      <Filter>Source Files\Core</Filter>
+    </FxCompile>
+    <FxCompile Include="core\ScaledPresentVS.hlsl">
+      <Filter>Source Files\Core</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="MultiCAD.rc">

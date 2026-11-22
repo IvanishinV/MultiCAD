@@ -94,6 +94,8 @@ Restart the game to apply the change.
 
 `FullScreen=1` runs borderless: the game covers the screen without changing the display mode, and a smaller picture, such as the 800x600 menu, is scaled to fit. `Borderless=0` brings back the old exclusive 16-bit mode.
 
+The scaling is smooth, as the display did it in the old fullscreen mode, using Direct3D 11 when it is available. `Scaling=sharp` keeps every game pixel the same crisp size instead, and `Scaling=stretch` is a plain stretch, which repeats whole pixels, so some come out wider than others.
+
 > 💡 Note: `Resolution` must be between 640x480 and 3840x2160; values outside that range are ignored
 > with a message. The renderer needs a height divisible by 8, so heights are rounded down to the
 > nearest multiple of 8. In a window the width is likewise rounded down to a multiple of 16.
