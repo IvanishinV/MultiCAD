@@ -115,6 +115,22 @@ To use another key with Alt, set a letter or digit in the `[Game]` section:
 > UIToggleKey=H
 > ```
 
+### Scroll Speed
+
+The game moves the view a fixed distance every frame, so it scrolls faster on a
+high refresh rate display — about 3× at 180 Hz — and slows down where many units
+are on screen. To scroll at the same speed everywhere, as on the 60 Hz displays
+the game was made for:
+> ```ini
+> [Game]
+> ScrollPacing=1
+> ```
+
+Takes effect from the next match. You may want to raise the scroll speed slider
+afterwards.
+
+> 💡 Note: Only SS:RW 2.4 based games, such as RWG.
+
 ### Mod Name and Version
 
 *For mod authors.* Declare your mod so the splash and match reports show the

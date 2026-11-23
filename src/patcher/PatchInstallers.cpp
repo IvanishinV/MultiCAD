@@ -7,6 +7,7 @@
 #include "MapFile.h"
 #include "StatsReporter.h"
 #include "OutcomeHook.h"
+#include "ViewPacing.h"
 
 bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
@@ -83,10 +84,11 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
         return false;
     }
 
-    // None of the addresses it needs lie in a relocated gap, so the module base
+    // None of the addresses these need lie in a relocated gap, so the module base
     // is the whole of the mapping.
-    GameGlobals statsGlobals(module.base);
-    Stats::InstallOutcomeHook(statsGlobals, version);
+    GameGlobals globals(module.base);
+    Stats::InstallOutcomeHook(globals, version);
+    ViewPacing::Install(globals, version);
 
     return true;
 }
