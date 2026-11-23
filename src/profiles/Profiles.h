@@ -120,7 +120,7 @@ using Profile_SS_2 = GameVersionProfile<
     patches_game_ss_2_v2_2,
     relocs_empty,
     hooks_menu_ss_2_v2_2,
-    patches_empty
+    patches_menu_ss_2_v2_2
 >;
 
 using Profile_HS_2 = GameVersionProfile<
@@ -130,7 +130,7 @@ using Profile_HS_2 = GameVersionProfile<
     patches_game_ss_2_v2_2,
     relocs_empty,
     hooks_menu_hs,
-    patches_empty
+    patches_menu_ss_2_v2_2
 >;
 
 using Profile_FMRM_2_1_5_3 = GameVersionProfile<
@@ -140,7 +140,7 @@ using Profile_FMRM_2_1_5_3 = GameVersionProfile<
     patches_game_ss_2_v2_2,
     relocs_empty,
     hooks_menu_fmrm,
-    patches_empty
+    patches_menu_ss_2_v2_2
 >;
 
 using Profile_SS_RW_v2_3 = GameVersionProfile<
@@ -160,7 +160,7 @@ using Profile_SS_RW_v2_4 = GameVersionProfile<
     patches_game_ss_rw_v2_4,
     relocs_empty,
     hooks_menu_ss_rw_v2_4,
-    patches_empty
+    patches_menu_ss_rw_v2_4
 >;
 
 using Profile_SS_BLACK_GOLD = GameVersionProfile<

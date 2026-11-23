@@ -129,6 +129,7 @@
     <ClInclude Include="stats\OutcomeHook.h" />
     <ClInclude Include="stats\MatchStatsReader.h" />
     <ClInclude Include="stats\StatsReporter.h" />
+    <ClInclude Include="stats\LobbyNotifier.h" />
     <ClInclude Include="ui\UIFilter.h" />
     <ClInclude Include="ui\ResolutionDialog.h" />
     <ClInclude Include="ui\ResolutionVerifier.h" />
@@ -154,6 +155,7 @@
     <ClCompile Include="stats\MatchStatsReader.cpp" />
     <ClCompile Include="stats\OutcomeHook.cpp" />
     <ClCompile Include="stats\StatsReporter.cpp" />
+    <ClCompile Include="stats\LobbyNotifier.cpp" />
     <ClCompile Include="ui\UIFilter.cpp" />
     <ClCompile Include="ui\ResolutionDialog.cpp" />
     <ClCompile Include="ui\ResolutionVerifier.cpp" />

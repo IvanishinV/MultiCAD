@@ -102,6 +102,9 @@
     <ClInclude Include="stats\StatsReporter.h">
       <Filter>Header Files\Stats</Filter>
     </ClInclude>
+    <ClInclude Include="stats\LobbyNotifier.h">
+      <Filter>Header Files\Stats</Filter>
+    </ClInclude>
     <ClInclude Include="ui\SplashConfig.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
@@ -192,6 +195,9 @@
       <Filter>Source Files\Stats</Filter>
     </ClCompile>
     <ClCompile Include="stats\StatsReporter.cpp">
+      <Filter>Source Files\Stats</Filter>
+    </ClCompile>
+    <ClCompile Include="stats\LobbyNotifier.cpp">
       <Filter>Source Files\Stats</Filter>
     </ClCompile>
     <ClCompile Include="ui\UIFilter.cpp">

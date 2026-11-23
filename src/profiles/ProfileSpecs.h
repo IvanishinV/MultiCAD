@@ -1044,6 +1044,22 @@ const std::array hooks_menu_fmrm
 };
 
 
+// Lobby notices. The lobby's input is reached only through slot 4 of its vtable
+// (0x90564 in both builds), so swapping that pointer hooks it and leaves the
+// original intact to call through to.
+const std::array patches_menu_ss_2_v2_2
+{
+    PatchSpec{0x90574, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100128D0)))},
+};
+
+const std::array patches_menu_ss_rw_v2_4
+{
+    PatchSpec{0x90574, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10012F80)))},
+};
+
+
 constexpr std::array relocs_game_black_gold
 {
     RelocateGapSpec{ 0x0106AC90, 0x0106C498, 8 + sizeof(uint32_t) * kRowStrideDwordSize * ((Graphics::kMaxHeight + 7) >> 3) },

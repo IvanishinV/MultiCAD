@@ -7,6 +7,7 @@ struct MenuTag {};
 struct SplashLayout;
 
 namespace Stats { struct StatsLayout; }
+namespace Lobby { struct LobbyLayout; }
 
 class MenuDllHooks : public DllHooksBase<MenuTag>
 {
@@ -48,8 +49,16 @@ public:
     static void __declspec(noinline) __fastcall sub_1000D190(void* self);   // v2.2 family
     static void __declspec(noinline) __fastcall sub_1000D390(void* self);   // Resource War v2.4
 
+    // The multiplayer lobby's input, every frame, where lobby notices are made
+    // from - see LobbyNotifier.h. Installed through the lobby's vtable slot
+    // rather than over the code, so the original stays callable.
+    static int __declspec(noinline) __fastcall sub_100128D0(void* self);    // v2.2 family
+    static int __declspec(noinline) __fastcall sub_10012F80(void* self);    // Resource War v2.4
+
 private:
     static void renderGameVersion(void* self, const SplashLayout& layout);
     static void hideAndReport(void* self, uintptr_t baseTeardownRva,
-                              const Stats::StatsLayout& layout);
+                              const Stats::StatsLayout& layout,
+                              const Lobby::LobbyLayout& lobby);
+    static int lobbyInput(void* self, const Lobby::LobbyLayout& lobby);
 };

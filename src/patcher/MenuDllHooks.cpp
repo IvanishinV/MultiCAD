@@ -8,6 +8,7 @@
 #include "MatchStatsReader.h"
 #include "OutcomeHook.h"
 #include "StatsReporter.h"
+#include "LobbyNotifier.h"
 
 #include <cstdio>
 #include <cstring>
@@ -389,9 +390,11 @@ static void TryReportMatch(GameGlobals& globals, const Stats::StatsLayout& layou
 
 // Stands in for the generic "hide" composite screens use, transcribed from the
 // original (0xD190 v2.2, 0xD390 RW2.4): base teardown, then fan slot 2 to each
-// child. The additions are the lobby snapshot and the match report.
+// child. The additions are the lobby snapshot, the match report and the lobby
+// notice's close.
 void MenuDllHooks::hideAndReport(void* self, const uintptr_t baseTeardownRva,
-                                 const Stats::StatsLayout& layout)
+                                 const Stats::StatsLayout& layout,
+                                 const Lobby::LobbyLayout& lobby)
 {
     auto* g = globals_;
 
@@ -411,6 +414,9 @@ void MenuDllHooks::hideAndReport(void* self, const uintptr_t baseTeardownRva,
     if (screen == kMultiplayerResultsVtableRva)
         TryReportMatch(*g, layout);
 
+    // The lobby's own hide calls this directly, on a start and on a cancel alike.
+    Lobby::OnScreenHidden(*g, lobby, screen);
+
     // The original's own work: walk the child list and fan slot 2 to each child.
     // Unaligned by design - the list head is at +5, each node's successor at +4.
     auto* node = *reinterpret_cast<U8**>(static_cast<U8*>(self) + 5);
@@ -429,12 +435,37 @@ void MenuDllHooks::hideAndReport(void* self, const uintptr_t baseTeardownRva,
 
 void __fastcall MenuDllHooks::sub_1000D190(void* self)
 {
-    hideAndReport(self, 0x0000BC20, Stats::kLayoutSs2V22);
+    hideAndReport(self, 0x0000BC20, Stats::kLayoutSs2V22, Lobby::kLobbySs2V22);
 }
 
 void __fastcall MenuDllHooks::sub_1000D390(void* self)
 {
-    hideAndReport(self, 0x0000BDF0, Stats::kLayoutRwV24);
+    hideAndReport(self, 0x0000BDF0, Stats::kLayoutRwV24, Lobby::kLobbyRwV24);
+}
+
+// The original is __thiscall with no stack arguments and a plain ret, which is a
+// one-argument __fastcall. It returns the screen to change to: 0x33 start,
+// 0x34 leave, zero to stay.
+int MenuDllHooks::lobbyInput(void* self, const Lobby::LobbyLayout& lobby)
+{
+    auto* g = globals_;
+
+    const int next = g->getFn<int(__fastcall)(void*)>(lobby.inputRva)(self);
+
+    // After the original, so the frame that loads the map widget is read with it.
+    Lobby::OnLobbyFrame(*g, lobby, self);
+
+    return next;
+}
+
+int __fastcall MenuDllHooks::sub_100128D0(void* self)
+{
+    return lobbyInput(self, Lobby::kLobbySs2V22);
+}
+
+int __fastcall MenuDllHooks::sub_10012F80(void* self)
+{
+    return lobbyInput(self, Lobby::kLobbyRwV24);
 }
 
 void __fastcall MenuDllHooks::sub_1001AC60_bs_eu_2015(void* self)

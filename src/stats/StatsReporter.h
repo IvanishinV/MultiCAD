@@ -47,4 +47,26 @@ namespace Stats
     // Submit fills these in when the caller left them empty.
     std::string CurrentUtcTimestamp();
     std::string DetectModName();
+
+    // Shared with the lobby notices (LobbyNotifier.h), which use the same
+    // transport but neither the spool nor the retry: a late lobby notice is a
+    // wrong one.
+
+    // [Game] `key`, trimmed - WinHttpCrackUrl rejects a trailing space.
+    std::string ReadUrlSetting(const char* key);
+
+    // Text in the local ANSI code page, as the game keeps it, as UTF-8.
+    std::string AnsiToUtf8(const std::string& ansi);
+
+    // A quoted JSON string: `ansi` cut at `maxLength` bytes, then converted.
+    std::string JsonAnsi(const std::string& ansi, size_t maxLength);
+
+    // A quoted JSON string: `utf8` cut at `maxLength` bytes on a character boundary.
+    std::string JsonUtf8(const std::string& utf8, size_t maxLength);
+
+    // A random v4 UUID, empty if the system RNG fails.
+    std::string RandomUuid();
+
+    // One attempt, blocking, no spool. True on a 2xx.
+    bool PostOnce(const std::string& url, const std::string& body);
 }

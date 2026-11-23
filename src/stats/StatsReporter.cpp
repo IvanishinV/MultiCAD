@@ -712,4 +712,38 @@ namespace Stats
         // Runs at match start; the game must not wait on a server that is down.
         std::thread([url]() { FlushPendingNow(url); }).detach();
     }
+
+    std::string ReadUrlSetting(const char* key)
+    {
+        return Trim(GameIni::Read("Game", key));
+    }
+
+    std::string AnsiToUtf8(const std::string& ansi)
+    {
+        return ToUtf8(ansi);
+    }
+
+    std::string JsonAnsi(const std::string& ansi, size_t maxLength)
+    {
+        return JsonString(ansi, maxLength);
+    }
+
+    std::string JsonUtf8(const std::string& utf8, size_t maxLength)
+    {
+        return JsonStringUtf8(utf8, maxLength);
+    }
+
+    std::string RandomUuid()
+    {
+        return NewInstallId();
+    }
+
+    bool PostOnce(const std::string& url, const std::string& body)
+    {
+        const PostResult result = PostJson(url, body);
+#ifdef _DEBUG
+        OutputDebugStringA(("[MultiCAD] lobby: " + DescribePost(result) + "\n").c_str());
+#endif
+        return result.delivered;
+    }
 }

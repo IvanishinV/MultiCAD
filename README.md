@@ -142,6 +142,21 @@ identifies your machine. Remove the line to stop.
 
 > 💡 Note: Only SS 2 and SS:RW 2.4 based games report.
 
+### Lobby Notices
+
+Off unless you set an endpoint. While you host a multiplayer game, its lobby —
+map, seats, players and settings — is sent there until the match starts or you
+leave:
+> ```ini
+> [Game]
+> LobbyUrl=https://example.org/api/lobby
+> ```
+
+Only the host sends — see [lobby-format.md](doc/lobby-format.md) for what and
+when. Nothing identifies your machine. Remove the line to stop.
+
+> 💡 Note: Only SS 2 and SS:RW 2.4 based games send.
+
 ## Compilation
 
 To build the project from source:
