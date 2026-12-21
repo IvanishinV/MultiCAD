@@ -131,6 +131,25 @@ afterwards.
 
 > 💡 Note: Only SS:RW 2.4 based games, such as RWG.
 
+### Multiplayer Autosave
+
+On by default: saves a multiplayer match every 5 minutes of play, so a match cut
+short by a crash or a dropped player can be continued like any other saved game.
+To save at another interval, in minutes, or to turn it off with `0`:
+> ```ini
+> [Game]
+> AutoSaveMinutes=10
+> ```
+
+Each save is named after the sender's date and time, the map and the number of
+players, such as `autosave 2026-12-22 14-35 (RWG3_45) Katon 2x2 1_0 4p`; dots in
+the map name become `_`. A match resumed from an autosave keeps its map name.
+
+Every player gets the same save, MultiCAD or not, but only the first player in the
+list sends it — the next one if they leave — so their setting is the one that counts.
+With MultiCAD, each player keeps only the 3 newest autosaves of the match being
+played; autosaves of earlier matches are never deleted.
+
 ### Mod Name and Version
 
 *For mod authors.* Declare your mod so the splash and match reports show the

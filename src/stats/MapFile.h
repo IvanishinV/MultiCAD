@@ -2,6 +2,7 @@
 
 #include "ImportHooks.h"
 
+#include <cstring>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -19,6 +20,7 @@ namespace MapFile
 
     inline std::mutex g_mutex;
     inline std::string g_lastOpened;   // file name without folder and extension, ANSI
+    inline std::string g_lastGameFile; // the last map or multiplayer save read, with extension
 
     // "Maps\mplay\(RWG3.45) Katon 2x2 1.0.smm" -> "(RWG3.45) Katon 2x2 1.0"
     inline std::string MapName(const char* path)
@@ -41,6 +43,12 @@ namespace MapFile
         return std::string(name.substr(0, name.size() - 4));
     }
 
+    inline bool IsMultiplayerSave(const char* path)
+    {
+        const size_t length = path != nullptr ? std::strlen(path) : 0;
+        return length > 4 && _strnicmp(path + length - 4, ".sms", 4) == 0;
+    }
+
     inline HANDLE WINAPI CreateFileAHook(LPCSTR path, DWORD access, DWORD share,
                                          LPSECURITY_ATTRIBUTES security, DWORD disposition,
                                          DWORD flags, HANDLE templateFile)
@@ -51,8 +59,9 @@ namespace MapFile
         const HANDLE file = g_originalCreateFileA(path, access, share, security, disposition, flags, templateFile);
 
         // Only a map that was actually read; the editor saving one does not count.
+        const bool map = !MapName(path).empty();
         if (file != INVALID_HANDLE_VALUE && (access & GENERIC_READ) != 0 && disposition == OPEN_EXISTING
-            && !MapName(path).empty())
+            && (map || IsMultiplayerSave(path)))
         {
             // The menu opens maps by an uppercased path; the name on disk keeps
             // the case players see.
@@ -63,7 +72,10 @@ namespace MapFile
                 FindClose(search);
 
                 std::lock_guard lock(g_mutex);
-                g_lastOpened = MapName(found.cFileName);
+                if (map)
+                    g_lastOpened = MapName(found.cFileName);
+
+                g_lastGameFile = found.cFileName;
             }
         }
 
@@ -86,5 +98,13 @@ namespace MapFile
     {
         std::lock_guard lock(g_mutex);
         return std::exchange(g_lastOpened, {});
+    }
+
+    // Like TakeLastOpened, but a resumed save counts too: the menu reads the save it
+    // starts from last, as it does a map.
+    inline std::string TakeLastGameFile()
+    {
+        std::lock_guard lock(g_mutex);
+        return std::exchange(g_lastGameFile, {});
     }
 }

@@ -135,6 +135,9 @@
     <ClInclude Include="patcher\ViewPacing.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
+    <ClInclude Include="patcher\AutoSave.h">
+      <Filter>Header Files\Patcher</Filter>
+    </ClInclude>
     <ClInclude Include="patcher\GameGlobals.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
@@ -219,6 +222,9 @@
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\ViewPacing.cpp">
+      <Filter>Source Files\Patcher</Filter>
+    </ClCompile>
+    <ClCompile Include="patcher\AutoSave.cpp">
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\GameDllHooks.cpp">

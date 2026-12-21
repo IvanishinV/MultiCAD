@@ -8,6 +8,7 @@
 #include "StatsReporter.h"
 #include "OutcomeHook.h"
 #include "ViewPacing.h"
+#include "AutoSave.h"
 
 bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
@@ -89,6 +90,7 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
     GameGlobals globals(module.base);
     Stats::InstallOutcomeHook(globals, version);
     ViewPacing::Install(globals, version);
+    AutoSave::Install(globals, version);
 
     return true;
 }
