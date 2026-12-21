@@ -164,4 +164,5 @@ to others publishes the player's IP.
 |---|---|
 | Sudden Strike: Resource War v2.4, incl. RWG 1.0-3.6 and RWG Truth of War | full |
 | Sudden Strike 2 v2.2, Hidden Stroke 2, FMRM 2.1.5.3 | full |
+| Sudden Strike Gold EN and DE | full, but the game has no `cryptSave`, `victoryPoints` or `scorePerPlayer` - always `false` / `0` - and no Observer; `country` is `0..3` |
 | everything else | nothing sent |

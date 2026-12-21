@@ -48,17 +48,19 @@ public:
     // from - see hideAndReport.
     static void __declspec(noinline) __fastcall sub_1000D190(void* self);   // v2.2 family
     static void __declspec(noinline) __fastcall sub_1000D390(void* self);   // Resource War v2.4
+    static void __declspec(noinline) __fastcall sub_10002080(void* self);   // Sudden Strike Gold, lobby only
 
     // The multiplayer lobby's input, every frame, where lobby notices are made
     // from - see LobbyNotifier.h. Installed through the lobby's vtable slot
     // rather than over the code, so the original stays callable.
     static int __declspec(noinline) __fastcall sub_100128D0(void* self);    // v2.2 family
     static int __declspec(noinline) __fastcall sub_10012F80(void* self);    // Resource War v2.4
+    static int __declspec(noinline) __fastcall sub_100107B0(void* self);    // Sudden Strike Gold
 
 private:
     static void renderGameVersion(void* self, const SplashLayout& layout);
     static void hideAndReport(void* self, uintptr_t baseTeardownRva,
-                              const Stats::StatsLayout& layout,
+                              const Stats::StatsLayout* stats,
                               const Lobby::LobbyLayout& lobby);
     static int lobbyInput(void* self, const Lobby::LobbyLayout& lobby);
 };

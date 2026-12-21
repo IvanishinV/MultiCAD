@@ -15,41 +15,17 @@
 
 namespace
 {
+    using enum Lobby::Setting;
+
     // Join hands out slots 0..11 only, though the tables have 16 entries.
     constexpr size_t kSlots = 12;
 
-    // Server records use the 2.4 lobby record layout.
-    constexpr size_t kRecordStride = 0x7B;
-    constexpr size_t kOffName      = 0x00;
-    constexpr size_t kNameCap      = 0x20;
-    constexpr size_t kOffNation    = 0x76;
-    constexpr size_t kOffTeam      = 0x78;
-    constexpr size_t kOffReady     = 0x79;
-
+    constexpr size_t kNameCap      = 0x20;   // the record's name, at +0
     constexpr size_t kSlotStride   = 0x20;   // DPID at +0
     constexpr size_t kHostMapCap   = 0x100;
 
-    // The lobby's map name label and its text, the same in both builds.
-    constexpr size_t kOffNameLabel = 0x55;
-    constexpr size_t kOffLabelText = 0x09;
-
     constexpr U8 kUnset    = 0xFF;
-    constexpr S32 kObserver = 10;            // the sixth entry of the nation selector
-
-    // The settings block, by dword.
-    enum Setting : size_t
-    {
-        kClosedMask,        // bit n = slot n closed
-        kSpeed,             // MultiSpeed
-        kCryptSave,         // CryptSaveMulti
-        kFlags,
-        kFlagActivation,    // seconds
-        kDisablement,       // seconds
-        kNoFlags,           // seconds
-        kNoUnits,           // seconds, ini only
-        kVictoryPoints,     // 0 = off
-        kSettingCount
-    };
+    constexpr S32 kObserver = 10;            // the sixth entry of the RW nation selector
 
     constexpr S32 kFlagNeverReset     = 1;
     constexpr S32 kFlagAlwaysReset    = 2;
@@ -107,8 +83,13 @@ namespace
     {
         Picture picture;
 
-        std::memcpy(picture.settings.data(), globals.getPtr<const U8>(layout.settingsRva),
-                    sizeof(picture.settings));
+        const U8* const block = globals.getPtr<const U8>(layout.settingsRva);
+
+        for (size_t setting = 0; setting < kSettingCount; ++setting)
+        {
+            const int dword = layout.settingDwords[setting];
+            picture.settings[setting] = dword < 0 ? 0 : ReadS32(block + dword * sizeof(S32));
+        }
 
         const auto closedMask = static_cast<uint32_t>(picture.settings[kClosedMask]);
 
@@ -125,12 +106,14 @@ namespace
             if (!seat.taken)
                 continue;
 
-            const U8* const record = records + slot * kRecordStride;
+            const U8* const record = records + slot * layout.recordStride;
+            const U8 nation = record[layout.recordNation];
+            const U8 team   = record[layout.recordTeam];
 
-            seat.name    = ReadText(reinterpret_cast<const char*>(record + kOffName), kNameCap);
-            seat.country = record[kOffNation] == kUnset ? -1 : static_cast<S32>(record[kOffNation]);
-            seat.team    = record[kOffTeam]   == kUnset ? -1 : static_cast<S32>(record[kOffTeam]);
-            seat.ready   = record[kOffReady] != 0;
+            seat.name    = ReadText(reinterpret_cast<const char*>(record), kNameCap);
+            seat.country = nation == kUnset ? -1 : static_cast<S32>(nation);
+            seat.team    = team   == kUnset ? -1 : static_cast<S32>(team);
+            seat.ready   = record[layout.recordReady] != 0;
         }
 
         if (lobby != nullptr)
@@ -147,15 +130,15 @@ namespace
 
     // The show clears the label and the input sets it just before it loads the map
     // widget and closes the seats past the map's limit (MatchStats_RE.md 11.3).
-    bool MapLoaded(const void* lobby)
+    bool MapLoaded(const Lobby::LobbyLayout& layout, const void* lobby)
     {
         const U8* label = nullptr;
-        std::memcpy(&label, static_cast<const U8*>(lobby) + kOffNameLabel, sizeof(label));
+        std::memcpy(&label, static_cast<const U8*>(lobby) + layout.nameLabelOffset, sizeof(label));
         if (label == nullptr)
             return false;
 
         const char* text = nullptr;
-        std::memcpy(&text, label + kOffLabelText, sizeof(text));
+        std::memcpy(&text, label + layout.labelTextOffset, sizeof(text));
         return text != nullptr;
     }
 
@@ -167,11 +150,11 @@ namespace
         if (file.empty())
             return {};
 
-        // The menu opens a map as MultiPrefix + name, relative to the game
-        // folder. A save lives elsewhere and keeps the upper-cased name.
+        // The menu opens a map from the multiplayer map folder, relative to the
+        // game folder. A save lives elsewhere and keeps the menu's spelling.
         if (!savedGame)
         {
-            const std::string path = GameIni::Read("Game", "MultiPrefix") + file;
+            const std::string path = GameIni::Read("Game", layout.mapDirKey) + file;
 
             WIN32_FIND_DATAA found{};
             const HANDLE search = FindFirstFileA(path.c_str(), &found);
@@ -449,7 +432,7 @@ namespace Lobby
         {
             // The lobby object outlives a lobby: until this one's map loads, its
             // widget holds the last lobby's limits and every seat past slot 0 is open.
-            if (!MapLoaded(lobby) && now - state.firstFrame < kSettleMs)
+            if (!MapLoaded(layout, lobby) && now - state.firstFrame < kSettleMs)
                 return;
 
             state.announced  = true;

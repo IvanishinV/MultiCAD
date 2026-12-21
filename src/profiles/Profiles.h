@@ -40,7 +40,7 @@ using Profile_SS_GOLD_EN = GameVersionProfile<
     patches_game_ss_gold_en,
     relocs_empty,
     hooks_menu_ss_gold_en,
-    patches_empty
+    patches_menu_ss_gold_en
 >;
 
 using Profile_SS_GOLD_DE = GameVersionProfile<
@@ -50,7 +50,7 @@ using Profile_SS_GOLD_DE = GameVersionProfile<
     patches_game_ss_gold_de_ru,
     relocs_empty,
     hooks_menu_ss_gold_en,
-    patches_empty
+    patches_menu_ss_gold_en
 >;
 
 using Profile_SS_GOLD_FR = GameVersionProfile<

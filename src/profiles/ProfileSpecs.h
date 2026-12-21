@@ -164,6 +164,16 @@ const std::array patches_game_ss_gold_en
 const std::array hooks_menu_ss_gold_en
 {
     HookSpec{0x14B70, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10014B70)},
+
+    // Lobby notices: the generic hide, for the lobby's close.
+    HookSpec{0x02080, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10002080)},
+};
+
+// Lobby notices, as patches_menu_ss_rw_v2_4: slot 4 of the lobby's vtable 0x3A5CC.
+const std::array patches_menu_ss_gold_en
+{
+    PatchSpec{0x3A5DC, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100107B0)))},
 };
 
 
