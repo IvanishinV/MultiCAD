@@ -117,6 +117,7 @@
     <ClInclude Include="patcher\PlayerColours.h" />
     <ClInclude Include="patcher\ViewPacing.h" />
     <ClInclude Include="patcher\AutoSave.h" />
+    <ClInclude Include="patcher\LoadingNames.h" />
     <ClInclude Include="patcher\LdrNotification.h" />
     <ClInclude Include="patcher\MemoryRelocator.h" />
     <ClInclude Include="patcher\MenuDllHooks.h" />
@@ -155,6 +156,7 @@
     <ClCompile Include="patcher\GameDllHooks.cpp" />
     <ClCompile Include="patcher\ViewPacing.cpp" />
     <ClCompile Include="patcher\AutoSave.cpp" />
+    <ClCompile Include="patcher\LoadingNames.cpp" />
     <ClCompile Include="patcher\MenuDllHooks.cpp" />
     <ClCompile Include="patcher\PatchInstallers.cpp" />
     <ClCompile Include="stats\MatchStatsReader.cpp" />
