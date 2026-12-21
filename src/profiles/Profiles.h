@@ -20,7 +20,7 @@ using Profile_SS_v1_0 = GameVersionProfile<
     patches_game_ss_ru,
     relocs_empty,
     hooks_menu_ss_ru,
-    patches_empty
+    patches_menu_ss_v1_0
 >;
 
 using Profile_SS_v1_2 = GameVersionProfile<
@@ -30,7 +30,7 @@ using Profile_SS_v1_2 = GameVersionProfile<
     patches_game_ss_cd_en,
     relocs_empty,
     hooks_menu_ss_cd_en,
-    patches_empty
+    patches_menu_ss_v1_2
 >;
 
 using Profile_SS_GOLD_EN = GameVersionProfile<
@@ -60,7 +60,7 @@ using Profile_SS_GOLD_FR = GameVersionProfile<
     patches_game_ss_gold_fr,
     relocs_empty,
     hooks_menu_ss_gold_fr,
-    patches_empty
+    patches_menu_ss_gold_fr
 >;
 
 using Profile_SS_GOLD_RU = GameVersionProfile<
@@ -70,7 +70,7 @@ using Profile_SS_GOLD_RU = GameVersionProfile<
     patches_game_ss_gold_de_ru,
     relocs_empty,
     hooks_menu_ss_gold_ru,
-    patches_empty
+    patches_menu_ss_gold_ru
 >;
 
 using Profile_SS_HD_v1_1_RU = GameVersionProfile<

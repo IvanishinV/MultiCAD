@@ -451,9 +451,29 @@ void __fastcall MenuDllHooks::sub_10002080(void* self)
     hideAndReport(self, 0x00001A10, nullptr, Lobby::kLobbyGoldEn);
 }
 
+void __fastcall MenuDllHooks::sub_100020B0_fr(void* self)
+{
+    hideAndReport(self, 0x00001A10, nullptr, Lobby::kLobbyGoldFr);
+}
+
+void __fastcall MenuDllHooks::sub_100020B0_ru(void* self)
+{
+    hideAndReport(self, 0x00001A10, nullptr, Lobby::kLobbyGoldRu);
+}
+
+void __fastcall MenuDllHooks::sub_10001F60(void* self)
+{
+    hideAndReport(self, 0x00001A30, nullptr, Lobby::kLobbySsV12);
+}
+
+void __fastcall MenuDllHooks::sub_10001FC0(void* self)
+{
+    hideAndReport(self, 0x00001A90, nullptr, Lobby::kLobbySsV10);
+}
+
 // The original is __thiscall with no stack arguments and a plain ret, which is a
 // one-argument __fastcall. It returns the screen to change to: 0x33 start,
-// 0x34 leave (Gold 0x420, 0x421), zero to stay.
+// 0x34 leave (Gold 0x420, 0x421; 1.2 0x41C, 0x41D; 1.0 0x41B, 0x41C), zero to stay.
 int MenuDllHooks::lobbyInput(void* self, const Lobby::LobbyLayout& lobby)
 {
     auto* g = globals_;
@@ -479,6 +499,26 @@ int __fastcall MenuDllHooks::sub_10012F80(void* self)
 int __fastcall MenuDllHooks::sub_100107B0(void* self)
 {
     return lobbyInput(self, Lobby::kLobbyGoldEn);
+}
+
+int __fastcall MenuDllHooks::sub_100107F0(void* self)
+{
+    return lobbyInput(self, Lobby::kLobbyGoldFr);
+}
+
+int __fastcall MenuDllHooks::sub_10010F90(void* self)
+{
+    return lobbyInput(self, Lobby::kLobbyGoldRu);
+}
+
+int __fastcall MenuDllHooks::sub_1000B260(void* self)
+{
+    return lobbyInput(self, Lobby::kLobbySsV12);
+}
+
+int __fastcall MenuDllHooks::sub_1000A800(void* self)
+{
+    return lobbyInput(self, Lobby::kLobbySsV10);
 }
 
 void __fastcall MenuDllHooks::sub_1001AC60_bs_eu_2015(void* self)

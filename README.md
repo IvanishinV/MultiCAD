@@ -171,7 +171,7 @@ leave:
 Only the host sends — see [lobby-format.md](doc/lobby-format.md) for what and
 when. Nothing identifies your machine. Remove the line to stop.
 
-> 💡 Note: Only SS Gold (EN, DE), SS 2 and SS:RW 2.4 based games send.
+> 💡 Note: Only SS 1, SS 2 and SS:RW 2.4 based games send.
 
 ## Compilation
 

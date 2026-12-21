@@ -286,6 +286,15 @@ const std::array patches_game_ss_gold_de_ru
 const std::array hooks_menu_ss_gold_ru
 {
     HookSpec{0x15540, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10014B70_ru)},
+
+    // Lobby notices, as hooks_menu_ss_gold_en.
+    HookSpec{0x020B0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100020B0_ru)},
+};
+
+const std::array patches_menu_ss_gold_ru
+{
+    PatchSpec{0x3A5DC, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10010F90)))},
 };
 
 
@@ -398,6 +407,15 @@ const std::array patches_game_ss_gold_fr
 const std::array hooks_menu_ss_gold_fr
 {
     HookSpec{0x14CB0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10014B70_fr)},
+
+    // Lobby notices, as hooks_menu_ss_gold_en.
+    HookSpec{0x020B0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100020B0_fr)},
+};
+
+const std::array patches_menu_ss_gold_fr
+{
+    PatchSpec{0x3A5DC, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100107F0)))},
 };
 
 
@@ -481,12 +499,19 @@ const std::array patches_game_ss_gold_hd_v1_2
 const std::array hooks_menu_ss_gold_hd_v1_2
 {
     HookSpec{0x14B70, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10014B70_hd)},
+
+    // Lobby notices, as hooks_menu_ss_gold_en.
+    HookSpec{0x02080, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10002080)},
 };
 
 const std::array patches_menu_ss_gold_hd_v1_2
 {
     // Remove the displayed text on main menu from the old HD mod
     PatchSpec{0x13931, { 0x8B, 0xF1, 0xE8, 0xB8, 0xE0, 0xFE, 0xFF, 0x8B, 0x4E, 0x05, 0x85, 0xC9, 0x5E, 0x74, 0x05, 0x8B, 0x01, 0xFF, 0x60, 0x0C, 0xC3 }},
+
+    // Lobby notices, as patches_menu_ss_gold_en.
+    PatchSpec{0x3A5DC, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100107B0)))},
 };
 
 
@@ -579,6 +604,16 @@ const std::array patches_game_ss_ru
 const std::array hooks_menu_ss_ru
 {
     HookSpec{0xE3D0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000E3D0_ru)},
+
+    // Lobby notices, as hooks_menu_ss_gold_en.
+    HookSpec{0x01FC0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10001FC0)},
+};
+
+// Lobby notices: slot 4 of the lobby's vtable 0x30564, also in HD v1.1.
+const std::array patches_menu_ss_v1_0
+{
+    PatchSpec{0x30574, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000A800)))},
 };
 
 
@@ -658,17 +693,23 @@ const std::array patches_game_ss_hd_v1_1
 const std::array hooks_menu_ss_hd_v1_1_ru
 {
     HookSpec{0xE3D0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000E3D0_hd_ru)},
+    HookSpec{0x01FC0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10001FC0)},
 };
 
 const std::array hooks_menu_ss_hd_v1_1_en
 {
     HookSpec{0xE3D0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000E3D0_hd_en)},
+    HookSpec{0x01FC0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10001FC0)},
 };
 
 const std::array patches_menu_ss_hd_v1_1
 {
     // Remove the displayed text on main menu from the old HD mod
     PatchSpec{0xD2F0, { 0x56, 0x8B, 0xF1, 0x8B, 0x4E, 0x05, 0x5E, 0x85, 0xC9, 0x74, 0x05, 0x8B, 0x01, 0xFF, 0x60, 0x0C, 0xC3 }},
+
+    // Lobby notices, as patches_menu_ss_v1_0.
+    PatchSpec{0x30574, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000A800)))},
 };
 
 
@@ -762,6 +803,16 @@ const std::array patches_game_ss_cd_en
 const std::array hooks_menu_ss_cd_en
 {
     HookSpec{0xF2D0, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000F2D0_en)},
+
+    // Lobby notices, as hooks_menu_ss_gold_en.
+    HookSpec{0x01F60, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10001F60)},
+};
+
+// Lobby notices: slot 4 of the lobby's vtable 0x3358C.
+const std::array patches_menu_ss_v1_2
+{
+    PatchSpec{0x3359C, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000B260)))},
 };
 
 

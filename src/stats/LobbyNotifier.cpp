@@ -113,7 +113,7 @@ namespace
             seat.name    = ReadText(reinterpret_cast<const char*>(record), kNameCap);
             seat.country = nation == kUnset ? -1 : static_cast<S32>(nation);
             seat.team    = team   == kUnset ? -1 : static_cast<S32>(team);
-            seat.ready   = record[layout.recordReady] != 0;
+            seat.ready   = layout.recordReady != 0 && record[layout.recordReady] != 0;
         }
 
         if (lobby != nullptr)

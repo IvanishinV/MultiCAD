@@ -49,6 +49,10 @@ public:
     static void __declspec(noinline) __fastcall sub_1000D190(void* self);   // v2.2 family
     static void __declspec(noinline) __fastcall sub_1000D390(void* self);   // Resource War v2.4
     static void __declspec(noinline) __fastcall sub_10002080(void* self);   // Sudden Strike Gold, lobby only
+    static void __declspec(noinline) __fastcall sub_100020B0_fr(void* self);
+    static void __declspec(noinline) __fastcall sub_100020B0_ru(void* self);
+    static void __declspec(noinline) __fastcall sub_10001F60(void* self);   // Sudden Strike 1.2, lobby only
+    static void __declspec(noinline) __fastcall sub_10001FC0(void* self);   // Sudden Strike 1.0, lobby only
 
     // The multiplayer lobby's input, every frame, where lobby notices are made
     // from - see LobbyNotifier.h. Installed through the lobby's vtable slot
@@ -56,6 +60,10 @@ public:
     static int __declspec(noinline) __fastcall sub_100128D0(void* self);    // v2.2 family
     static int __declspec(noinline) __fastcall sub_10012F80(void* self);    // Resource War v2.4
     static int __declspec(noinline) __fastcall sub_100107B0(void* self);    // Sudden Strike Gold
+    static int __declspec(noinline) __fastcall sub_100107F0(void* self);    // Sudden Strike Gold FR
+    static int __declspec(noinline) __fastcall sub_10010F90(void* self);    // Sudden Strike Gold RU
+    static int __declspec(noinline) __fastcall sub_1000B260(void* self);    // Sudden Strike 1.2
+    static int __declspec(noinline) __fastcall sub_1000A800(void* self);    // Sudden Strike 1.0
 
 private:
     static void renderGameVersion(void* self, const SplashLayout& layout);

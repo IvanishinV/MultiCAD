@@ -48,7 +48,7 @@ namespace Lobby
         uintptr_t serverRecordsRva{ 0 };
         uintptr_t serverSlotsRva{ 0 };    // stride 0x20, DPID at +0, non-zero = taken
 
-        // Server record: the name at +0, then these.
+        // Server record: the name at +0, then these. Ready 0 = no READY button.
         size_t recordStride{ 0 };
         size_t recordNation{ 0 };
         size_t recordTeam{ 0 };
@@ -92,7 +92,8 @@ namespace Lobby
         0x91, 0x2D,
     };
 
-    // Sudden Strike Gold EN and DE, one menu dll. No crypt save or victory points.
+    // Sudden Strike Gold EN and DE, one menu dll, which Gold HD v1.2 patches only
+    // outside the lobby. No crypt save or victory points.
     inline constexpr LobbyLayout kLobbyGoldEn
     {
         0x0003A5CC, 0x000107B0,
@@ -102,6 +103,54 @@ namespace Lobby
         0x00047FA8, { 0, 1, -1, 2, 3, 4, 5, 6, -1 },
         0x35, 0x1D,
         0x75, 0x15,
+    };
+
+    // Sudden Strike Gold FR and RU: the EN code, built apart.
+    inline constexpr LobbyLayout kLobbyGoldFr
+    {
+        0x0003A5CC, 0x000107F0,
+        0x00048B9C, 0x00048870, 0x0004889C, 0x000487D5, 0x0003FBA4, "MultiMapDir",
+        0x000471E8, 0x00047438,
+        0x25, 0x20, 0x22, 0x23,
+        0x00047FB8, { 0, 1, -1, 2, 3, 4, 5, 6, -1 },
+        0x35, 0x1D,
+        0x75, 0x15,
+    };
+
+    inline constexpr LobbyLayout kLobbyGoldRu
+    {
+        0x0003A5CC, 0x00010F90,
+        0x00046B94, 0x00046868, 0x00046894, 0x000467CD, 0x0003FBCC, "MultiMapDir",
+        0x000451E0, 0x00045430,
+        0x25, 0x20, 0x22, 0x23,
+        0x00045FB0, { 0, 1, -1, 2, 3, 4, 5, 6, -1 },
+        0x35, 0x1D,
+        0x75, 0x15,
+    };
+
+    // Sudden Strike 1.2. Before Gold: no READY, and the speed is the only setting.
+    inline constexpr LobbyLayout kLobbySsV12
+    {
+        0x0003358C, 0x0000B260,
+        0x0003E540, 0x0003E214, 0x0003E240, 0x0003E175, 0x000376BC, "MultiMapDir",
+        0x0003CBC0, 0x0003CE10,
+        0x25, 0x20, 0x22, 0,
+        0x0003D990, { 0, 1, -1, -1, -1, -1, -1, -1, -1 },
+        0x25, 0x1D,
+        0x65, 0x15,
+    };
+
+    // Sudden Strike 1.0, which HD v1.1 patches only outside the lobby. As 1.2, and
+    // it is never started from a DirectPlay lobby.
+    inline constexpr LobbyLayout kLobbySsV10
+    {
+        0x00030564, 0x0000A800,
+        0x0003AE18, 0x0003AAEC, 0x0003AB18, 0x0003AA4D, 0x00034658, "MultiMapDir",
+        0x00039498, 0x000396E8,
+        0x25, 0x20, 0x22, 0,
+        0x0003A268, { 0, 1, -1, -1, -1, -1, -1, -1, -1 },
+        0x25, 0x1D,
+        0x65, 0x15,
     };
 
     // From the lobby input, after the original ran, on the menu thread.
