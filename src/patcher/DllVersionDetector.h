@@ -35,6 +35,7 @@ private:
     {
         DetectionStatus status{ DetectionStatus::NotDetected };
         ModuleInfo info;
+        std::wstring path;
     };
 
     static constexpr std::array<DllVersion, 17> gameDllVersions_ = { {

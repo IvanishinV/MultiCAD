@@ -17,6 +17,7 @@ DllVersionDetector& DllVersionDetector::GetInstance()
 void DllVersionDetector::DetectDllVersion(const DllType type, const std::wstring& modulePath, const uintptr_t moduleBase, const size_t imageSize)
 {
     auto& state = states_[type];
+    state.path = modulePath;
     state.info.type = type;
     state.info.base = moduleBase;
     state.info.imageSize = imageSize;
@@ -57,8 +58,10 @@ GameVersion DllVersionDetector::GetGameVersion(const DllType type) const
 
 GameVersion DllVersionDetector::GetOrDetectGameVersion(const DllType type, const std::wstring& modulePath, const uintptr_t moduleBase, const size_t imageSize)
 {
+    // Another dll matching the name part must not leave its result to the real one.
     auto it = states_.find(type);
-    if (it != states_.end() && it->second.status != DetectionStatus::NotDetected && it->second.status != DetectionStatus::NotCalculated)
+    if (it != states_.end() && it->second.status != DetectionStatus::NotDetected && it->second.status != DetectionStatus::NotCalculated
+        && _wcsicmp(it->second.path.c_str(), modulePath.c_str()) == 0)
     {
         const uintptr_t diff = moduleBase - it->second.info.base;
         it->second.info.relocVA += diff;

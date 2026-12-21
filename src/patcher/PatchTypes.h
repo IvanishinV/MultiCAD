@@ -87,6 +87,7 @@ constexpr const wchar_t* ToDllName(DllType type)
 {
     switch (type)
     {
+    // Not "game_dll"/"menu_dll": FMRM loads n2Game_FMRM.dll, Truth of War game.dll and menu.dll.
     case DllType::Game: return L"game";
     case DllType::Menu: return L"menu";
     case DllType::GameGulfWar: return L"gulfwar_gm";

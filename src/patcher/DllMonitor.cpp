@@ -542,9 +542,9 @@ void DllMonitor::HandleLoad(const std::wstring& matched, uintptr_t base, size_t 
         if (it != m_states.end() && it->second.base == base)
             return;   // ScanLoadedModules and the notification can both report it
 
-        // The name part is a substring: "game" also matches
-        // gameoverlayrenderer.dll. Patching a second claimant would rebase the
-        // cached ModuleInfo and write the patches into the wrong module.
+        // The name part is a substring, so another dll can match it too.
+        // Patching a second claimant would rebase the cached ModuleInfo and
+        // write the patches into the wrong module.
         if (it != m_states.end() && it->second.active)
             return;
     }
@@ -685,6 +685,10 @@ bool DllMonitor::TryMatchTargets(const std::wstring& moduleBaseName, std::wstrin
     std::transform(lowerW.begin(), lowerW.end(), lowerW.begin(), ::towlower);
 
     if (!lowerW.ends_with(L".dll"))
+        return false;
+
+    // Steam injects its overlay into every game it starts, before the game dll loads.
+    if (lowerW.starts_with(L"gameoverlayrenderer"))
         return false;
 
     std::lock_guard lk(m_targetsMutex);
