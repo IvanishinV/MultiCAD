@@ -36,10 +36,10 @@ struct PlayerStats
     // Off the wire from other players: never trusted, always escaped.
     std::string  name;
 
-    // The session's 2-byte player id. Every client must agree on it to route
-    // traffic and it carries no code page, which makes it the key for matching
-    // one client's report against another's - unlike a nickname. It is a slot,
-    // though, not a person: the same id belongs to someone else next session.
+    // The player's lobby colour as RGB565. The host keeps it unique and every
+    // client gets the same value, with no code page, which makes it the key for
+    // matching one client's report against another's - unlike a nickname. It is
+    // not a person: next session the same colour can belong to someone else.
     S32          netId{ -1 };
 
     // Nation number. The display names live in the mod's lng files, so the

@@ -138,7 +138,7 @@ Inside `players[i]`:
 | field | type | empty value | agrees | notes |
 |---|---|---|---|---|
 | `name` | string | `""` | yes | nickname, **not unique**, see 6 |
-| `netId` | int | — | **yes** | 2-byte session player id, `0..65535` |
+| `netId` | int | — | **yes** | the player's lobby colour as RGB565, `0..65535`; unique within a match, see 7 |
 | `country` | int | `-1` | **usually** | nation number `0..254`, meaning is per-`mod` |
 | `team` | int | — | yes | opaque grouping key, read raw from the record |
 | `score` | int | — | yes | matches the game's own results screen |
@@ -252,11 +252,15 @@ time.
 - `date`, `startedAt`, `durationSeconds` — by design.
 - `name` bytes, across locales (6).
 
-**`netId` is a session slot, not a player identity.** The same two values recurred
-across sessions but bound to the *opposite* players in a later match:
+**`netId` is the player's lobby colour, not a player identity.** It is the colour
+picked in the lobby, packed as RGB565: `49249` is the first colour (red), `6356` the
+second (blue). The host never gives two seats the same colour, and the value travels
+to every client with the roster, so within one match it names a row and every
+report agrees on it. Across matches it says nothing about who played: the same two
+values recurred but bound to the *opposite* players in a later match -
 `Player3-4=49249, Player3-5=6356` came back as `Player3-5=49249,
-Player3-4=6356`. Safe to fingerprint one match with; useless for tracking a player
-across matches.
+Player3-4=6356` once they had picked each other's colours. Safe to fingerprint one
+match with; useless for tracking a player across matches.
 
 Only 2-player matches have been played. Larger rosters, and matches with more than
 two teams, are untested.

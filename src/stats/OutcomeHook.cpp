@@ -74,8 +74,8 @@ namespace
     constexpr size_t kPlayerSlots   = 13;
     constexpr size_t kPlayerNameCap = 0x20;
 
-    // The same 2-byte id the menu record keeps at +0x20. The mis_players parser
-    // copies it in at this offset, after the name and the status byte.
+    // The same RGB565 colour the menu record keeps at +0x20. The mis_players
+    // parser copies it in at this offset, after the name and the status byte.
     constexpr size_t kPlayerNetId   = 0x21;
 
     // ITXT_OBR and its variants, verified against Dat/lng: 46 tie, 47 won,

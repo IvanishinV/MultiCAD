@@ -13,13 +13,13 @@ namespace
 {
     // Record layout, identical in both menu dlls; only the array address moves.
     constexpr size_t    kRecordStride  = 0x7C;
-    // The name ends where the network id begins. Reading further swallows the
-    // id into the nickname, and the result no longer matches the name the
+    // The name ends where the colour begins. Reading further swallows the
+    // colour into the nickname, and the result no longer matches the name the
     // outcome hook stored - so the player reports `unknown`.
     constexpr size_t    kNameCapacity  = 0x20;
 
     constexpr uintptr_t kOffName       = 0x00;
-    constexpr uintptr_t kOffNetId      = 0x20;   // 2 bytes, session player id
+    constexpr uintptr_t kOffNetId      = 0x20;   // lobby colour, RGB565
     constexpr uintptr_t kOffTeam       = 0x30;
     constexpr uintptr_t kOffDestroyed  = 0x34;   // 8 dwords
     constexpr uintptr_t kOffLost       = 0x54;   // 8 dwords
