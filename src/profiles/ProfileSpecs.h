@@ -973,6 +973,15 @@ const std::array hooks_game_ss_rw_v2_3
 const std::array hooks_menu_ss_rw_v2_3
 {
     HookSpec{0x1B470, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1001B470)},
+
+    // Lobby notices, as hooks_menu_ss_rw_v2_4.
+    HookSpec{0x0D440, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000D440)},
+};
+
+const std::array patches_menu_ss_rw_v2_3
+{
+    PatchSpec{0x90574, PatchSpec::to_bytes(static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10013060)))},
 };
 
 
@@ -1228,4 +1237,7 @@ const std::array patches_game_black_gold
 const std::array hooks_menu_ss_black_sea_europe_2015
 {
     HookSpec{0x1AC60, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1001AC60_bs_eu_2015)},
+
+    // Lobby notices; the lobby input is patches_menu_ss_2_v2_2's.
+    HookSpec{0x0D190, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000D190_eu)},
 };

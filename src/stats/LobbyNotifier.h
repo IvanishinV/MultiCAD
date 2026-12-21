@@ -48,7 +48,7 @@ namespace Lobby
         uintptr_t serverRecordsRva{ 0 };
         uintptr_t serverSlotsRva{ 0 };    // stride 0x20, DPID at +0, non-zero = taken
 
-        // Server record: the name at +0, then these. Ready 0 = no READY button.
+        // Server record: the name at +0, then these.
         size_t recordStride{ 0 };
         size_t recordNation{ 0 };
         size_t recordTeam{ 0 };
@@ -80,7 +80,20 @@ namespace Lobby
         0x91, 0xE3,
     };
 
-    // Sudden Strike 2 v2.2, shared by Hidden Stroke 2 and FMRM.
+    // Resource War v2.3, shared by Black Gold: the v2.4 lobby, its data 0x80 lower and
+    // the map widget's limits 0x10 earlier.
+    inline constexpr LobbyLayout kLobbyRwV23
+    {
+        0x00090564, 0x00013060,
+        0x000B0C9F, 0x000B0910, 0x000B099F, 0x000A8873, 0x00097DD4, "MultiPrefix",
+        0x000B0DD0, 0x000B1580,
+        0x7B, 0x76, 0x78, 0x79,
+        0x000B2100, { 0, 1, 2, 3, 4, 5, 6, 7, 8 },
+        0x55, 0x09,
+        0x91, 0xD3,
+    };
+
+    // Sudden Strike 2 v2.2, shared by Hidden Stroke 2, FMRM, Europe 2015 and Black Sea.
     inline constexpr LobbyLayout kLobbySs2V22
     {
         0x00090564, 0x000128D0,
@@ -128,13 +141,13 @@ namespace Lobby
         0x75, 0x15,
     };
 
-    // Sudden Strike 1.2. Before Gold: no READY, and the speed is the only setting.
+    // Sudden Strike 1.2. Before Gold the speed is the only setting.
     inline constexpr LobbyLayout kLobbySsV12
     {
         0x0003358C, 0x0000B260,
         0x0003E540, 0x0003E214, 0x0003E240, 0x0003E175, 0x000376BC, "MultiMapDir",
         0x0003CBC0, 0x0003CE10,
-        0x25, 0x20, 0x22, 0,
+        0x25, 0x20, 0x22, 0x23,
         0x0003D990, { 0, 1, -1, -1, -1, -1, -1, -1, -1 },
         0x25, 0x1D,
         0x65, 0x15,
@@ -147,7 +160,7 @@ namespace Lobby
         0x00030564, 0x0000A800,
         0x0003AE18, 0x0003AAEC, 0x0003AB18, 0x0003AA4D, 0x00034658, "MultiMapDir",
         0x00039498, 0x000396E8,
-        0x25, 0x20, 0x22, 0,
+        0x25, 0x20, 0x22, 0x23,
         0x0003A268, { 0, 1, -1, -1, -1, -1, -1, -1, -1 },
         0x25, 0x1D,
         0x65, 0x15,

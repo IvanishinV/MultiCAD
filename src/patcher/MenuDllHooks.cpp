@@ -471,6 +471,18 @@ void __fastcall MenuDllHooks::sub_10001FC0(void* self)
     hideAndReport(self, 0x00001A90, nullptr, Lobby::kLobbySsV10);
 }
 
+void __fastcall MenuDllHooks::sub_1000D440(void* self)
+{
+    hideAndReport(self, 0x0000BEB0, nullptr, Lobby::kLobbyRwV23);
+}
+
+// The v2.2 menu with a new network version. Its game dll is RW2.4's, which the
+// report has not been checked against.
+void __fastcall MenuDllHooks::sub_1000D190_eu(void* self)
+{
+    hideAndReport(self, 0x0000BC20, nullptr, Lobby::kLobbySs2V22);
+}
+
 // The original is __thiscall with no stack arguments and a plain ret, which is a
 // one-argument __fastcall. It returns the screen to change to: 0x33 start,
 // 0x34 leave (Gold 0x420, 0x421; 1.2 0x41C, 0x41D; 1.0 0x41B, 0x41C), zero to stay.
@@ -519,6 +531,11 @@ int __fastcall MenuDllHooks::sub_1000B260(void* self)
 int __fastcall MenuDllHooks::sub_1000A800(void* self)
 {
     return lobbyInput(self, Lobby::kLobbySsV10);
+}
+
+int __fastcall MenuDllHooks::sub_10013060(void* self)
+{
+    return lobbyInput(self, Lobby::kLobbyRwV23);
 }
 
 void __fastcall MenuDllHooks::sub_1001AC60_bs_eu_2015(void* self)

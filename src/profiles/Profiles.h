@@ -150,7 +150,7 @@ using Profile_SS_RW_v2_3 = GameVersionProfile<
     patches_game_ss_rw_v2_4,
     relocs_empty,
     hooks_menu_ss_rw_v2_3,
-    patches_empty
+    patches_menu_ss_rw_v2_3
 >;
 
 using Profile_SS_RW_v2_4 = GameVersionProfile<
@@ -170,7 +170,7 @@ using Profile_SS_BLACK_GOLD = GameVersionProfile<
     patches_game_black_gold,
     relocs_empty,
     hooks_menu_ss_rw_v2_3,
-    patches_empty
+    patches_menu_ss_rw_v2_3
 >;
 
 using Profile_SS_EUROPE_2015 = GameVersionProfile<
@@ -180,5 +180,5 @@ using Profile_SS_EUROPE_2015 = GameVersionProfile<
     patches_game_ss_rw_v2_4,
     relocs_empty,
     hooks_menu_ss_black_sea_europe_2015,
-    patches_empty
+    patches_menu_ss_2_v2_2
 >;
