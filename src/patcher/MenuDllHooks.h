@@ -46,15 +46,14 @@ public:
 
     // Generic composite-screen hide, and where a finished match is reported
     // from - see hideAndReport.
-    static void __declspec(noinline) __fastcall sub_1000D190(void* self);   // v2.2 family
+    static void __declspec(noinline) __fastcall sub_1000D190(void* self);   // v2.2 family, Europe 2015
     static void __declspec(noinline) __fastcall sub_1000D390(void* self);   // Resource War v2.4
-    static void __declspec(noinline) __fastcall sub_10002080(void* self);   // Sudden Strike Gold, lobby only
+    static void __declspec(noinline) __fastcall sub_10002080(void* self);   // Sudden Strike Gold
     static void __declspec(noinline) __fastcall sub_100020B0_fr(void* self);
     static void __declspec(noinline) __fastcall sub_100020B0_ru(void* self);
-    static void __declspec(noinline) __fastcall sub_10001F60(void* self);   // Sudden Strike 1.2, lobby only
-    static void __declspec(noinline) __fastcall sub_10001FC0(void* self);   // Sudden Strike 1.0, lobby only
-    static void __declspec(noinline) __fastcall sub_1000D440(void* self);   // Resource War v2.3, lobby only
-    static void __declspec(noinline) __fastcall sub_1000D190_eu(void* self); // Europe 2015, lobby only
+    static void __declspec(noinline) __fastcall sub_10001F60(void* self);   // Sudden Strike 1.2
+    static void __declspec(noinline) __fastcall sub_10001FC0(void* self);   // Sudden Strike 1.0
+    static void __declspec(noinline) __fastcall sub_1000D440(void* self);   // Resource War v2.3
 
     // The multiplayer lobby's input, every frame, where lobby notices are made
     // from - see LobbyNotifier.h. Installed through the lobby's vtable slot
@@ -71,7 +70,7 @@ public:
 private:
     static void renderGameVersion(void* self, const SplashLayout& layout);
     static void hideAndReport(void* self, uintptr_t baseTeardownRva,
-                              const Stats::StatsLayout* stats,
+                              const Stats::StatsLayout& stats,
                               const Lobby::LobbyLayout& lobby);
     static int lobbyInput(void* self, const Lobby::LobbyLayout& lobby);
 };

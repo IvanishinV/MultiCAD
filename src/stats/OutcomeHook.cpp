@@ -31,18 +31,29 @@ namespace
         // announced player against.
         uintptr_t localPlayerRva;
 
-        // Landscape scheme: the sixth dword of XCHNG\ToGame\map_info, clamped by
-        // the loader to 0..3. Zero-initialised BSS also reads as 0 (summer), so
-        // it only means anything once a map is loaded - hence sampling it from
-        // the hook rather than at patch time.
+        // Landscape scheme, from XCHNG\ToGame\map_info: SS2 clamps its sixth
+        // dword to 0..3, SS1 keeps the first unclamped. Zero-initialised BSS also
+        // reads as 0 (summer), so it only means anything once a map is loaded -
+        // hence sampling it from the hook rather than at patch time.
         uintptr_t mapSchemeRva;
+
+        // ITXT_OBR, the tie announcement; won, lost and left follow it.
+        size_t    firstOutcomeText;
     };
 
-    // Resource War v2.4, shared by RWG 3.6.
+    // Resource War v2.4, shared by RWG 3.6. Black Sea's and Europe 2015's game
+    // dlls are this code with strings changed; RW v2.3's keeps these addresses.
     constexpr OutcomeLayout kOutcomeRwV24
     {
         0x00046830, 0x0009F400, 0x00E04864, 0x008C2248,
-        0x010ADDA8, 0x010AE434, 0x001313A4,
+        0x010ADDA8, 0x010AE434, 0x001313A4, 46,
+    };
+
+    // Battle for Black Gold, read from an unpacked dump.
+    constexpr OutcomeLayout kOutcomeBlackGold
+    {
+        0x00046820, 0x0009F3D0, 0x00E04A14, 0x008C23F8,
+        0x0109DF58, 0x0109E5E4, 0x00131554, 46,
     };
 
     // Stock v2.2, Hidden Stroke 2 and FMRM 2.1.5.3. FMRM ships this ASPack-packed,
@@ -50,7 +61,39 @@ namespace
     constexpr OutcomeLayout kOutcomeSs2V22
     {
         0x00046D10, 0x000A2930, 0x00DD54F0, 0x00892FB0,
-        0x0106E9D0, 0x0106F05C, 0x0014238C,
+        0x0106E9D0, 0x0106F05C, 0x0014238C, 46,
+    };
+
+    // Sudden Strike Gold EN, and Gold HD v1.2.
+    constexpr OutcomeLayout kOutcomeGoldEn
+    {
+        0x0003C3B0, 0x00073A40, 0x0029559C, 0x001FB400,
+        0x00383200, 0x00383CAC, 0x000C14E8, 33,
+    };
+
+    constexpr OutcomeLayout kOutcomeGoldDeRu
+    {
+        0x0003D6D0, 0x00076640, 0x0029556C, 0x001FB3C8,
+        0x003831D0, 0x00383C80, 0x000C14B0, 33,
+    };
+
+    constexpr OutcomeLayout kOutcomeGoldFr
+    {
+        0x0003D6D0, 0x00076650, 0x0029958C, 0x001FF3E8,
+        0x003871F0, 0x00387CA0, 0x000C54D0, 33,
+    };
+
+    constexpr OutcomeLayout kOutcomeSsV12
+    {
+        0x0003D3C0, 0x00076510, 0x002955D4, 0x001FB430,
+        0x00383260, 0x00383D10, 0x000C1520, 33,
+    };
+
+    // Sudden Strike 1.0, and HD v1.1.
+    constexpr OutcomeLayout kOutcomeSsV10
+    {
+        0x00030F50, 0x000678C0, 0x00282CBC, 0x001E8C98,
+        0x003706F0, 0x00370990, 0x000AF038, 33,
     };
 
     const OutcomeLayout* OutcomeLayoutFor(const GameVersion version)
@@ -58,12 +101,37 @@ namespace
         switch (version)
         {
         case GameVersion::SS_RW_V2_4:
+        case GameVersion::SS_RW_V2_3:
+        case GameVersion::SS_EUROPE_2015:
+        case GameVersion::SS_BLACK_SEA:
             return &kOutcomeRwV24;
+
+        case GameVersion::SS_BLACK_GOLD:
+            return &kOutcomeBlackGold;
 
         case GameVersion::SS_2:
         case GameVersion::HS_2:
         case GameVersion::FMRM_2_1_5_3:
             return &kOutcomeSs2V22;
+
+        case GameVersion::SS_GOLD_EN:
+        case GameVersion::SS_GOLD_HD_1_2_INT:
+        case GameVersion::SS_GOLD_HD_1_2_RU:
+            return &kOutcomeGoldEn;
+
+        case GameVersion::SS_GOLD_DE:
+        case GameVersion::SS_GOLD_RU:
+            return &kOutcomeGoldDeRu;
+
+        case GameVersion::SS_GOLD_FR:
+            return &kOutcomeGoldFr;
+
+        case GameVersion::SS_V1_2:
+            return &kOutcomeSsV12;
+
+        case GameVersion::SS_V1_0:
+        case GameVersion::SS_HD_V1_1_RU:
+            return &kOutcomeSsV10;
 
         default:
             return nullptr;
@@ -78,10 +146,9 @@ namespace
     // parser copies it in at this offset, after the name and the status byte.
     constexpr size_t kPlayerNetId   = 0x21;
 
-    // ITXT_OBR and its variants, verified against Dat/lng: 46 tie, 47 won,
-    // 48 lost, 49 left the game, 50..51 empty but still reachable.
-    constexpr size_t kItxtObr    = 46;
-    constexpr int    kOutcomeMax = 5;
+    // Tie, won, lost, left the game, then two empty texts still reachable.
+    // Verified against Dat/lng (46..51) and SS1's intrtext.dat (33..38).
+    constexpr int kOutcomeMax = 5;
 
     // First 13 bytes of the poster. All esp-relative, so no relocation rewrites
     // them and they can be compared against the loaded image directly.
@@ -100,6 +167,7 @@ namespace
                                          int a2, int a3, const char* text, void* varargs);
 
     PostInnerFn*        g_inner{ nullptr };
+    size_t              g_firstOutcomeText{ 0 };
     const char* const** g_textTable{ nullptr };
     const char*         g_playerTable{ nullptr };
     const S32*          g_var1{ nullptr };
@@ -195,7 +263,7 @@ namespace
 
         for (int i = 0; i <= kOutcomeMax; ++i)
         {
-            if (table[kItxtObr + i] == text)
+            if (table[g_firstOutcomeText + i] == text)
             {
                 outcome = i;
                 return true;
@@ -328,6 +396,7 @@ namespace Stats
         }
 
         g_inner       = globals.getFn<PostInnerFn>(layout->postInnerRva);
+        g_firstOutcomeText = layout->firstOutcomeText;
         g_textTable   = globals.getPtr<const char* const*>(layout->textTableRva);
         g_playerTable = globals.getPtr<const char>(layout->playerTableRva);
         g_var1        = globals.getPtr<const S32>(layout->var1Rva);

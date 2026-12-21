@@ -374,9 +374,6 @@ void __fastcall MenuDllHooks::sub_1001AC60_fmrm(void* self)
     renderGameVersion(self, layout);
 }
 
-// Vtable of the multiplayer results screen, the same RVA in both menu builds.
-constexpr uintptr_t kMultiplayerResultsVtableRva = 0x000905DC;
-
 // No-op unless StatsUrl is set.
 static void TryReportMatch(GameGlobals& globals, const Stats::StatsLayout& layout)
 {
@@ -390,10 +387,10 @@ static void TryReportMatch(GameGlobals& globals, const Stats::StatsLayout& layou
 
 // Stands in for the generic "hide" composite screens use, transcribed from the
 // original (0xD190 v2.2, 0xD390 RW2.4, 0x2080 Gold): base teardown, then fan
-// slot 2 to each child. The additions are the lobby snapshot and the match
-// report, where the build has them, and the lobby notice's close.
+// slot 2 to each child. The additions are the lobby snapshot, the match report
+// and the lobby notice's close.
 void MenuDllHooks::hideAndReport(void* self, const uintptr_t baseTeardownRva,
-                                 const Stats::StatsLayout* stats,
+                                 const Stats::StatsLayout& stats,
                                  const Lobby::LobbyLayout& lobby)
 {
     auto* g = globals_;
@@ -403,19 +400,16 @@ void MenuDllHooks::hideAndReport(void* self, const uintptr_t baseTeardownRva,
     const auto moduleBase = reinterpret_cast<uintptr_t>(g->getPtr<const void>(0));
     const auto screen = *reinterpret_cast<uintptr_t*>(self) - moduleBase;
 
-    if (stats != nullptr)
-    {
-        // Leaving a screen is the last chance to read the lobby before the match
-        // unloads this dll and takes the table with it.
-        Stats::CaptureLobby(*g, *stats);
+    // Leaving a screen is the last chance to read the lobby before the match
+    // unloads this dll and takes the table with it.
+    Stats::CaptureLobby(*g, stats);
 
-        // The results screen closes through here. Its own slot 2 is a shared thunk
-        // that cannot be hooked without catching other screens, hence the vtable
-        // test. The session outlives the base teardown above; the read only has
-        // to come before the children are hidden below.
-        if (screen == kMultiplayerResultsVtableRva)
-            TryReportMatch(*g, *stats);
-    }
+    // The results screen closes through here. Its own slot 2 is a shared thunk
+    // that cannot be hooked without catching other screens, hence the vtable
+    // test. The session outlives the base teardown above; the read only has
+    // to come before the children are hidden below.
+    if (screen == stats.resultsVtableRva)
+        TryReportMatch(*g, stats);
 
     // The lobby's own hide calls this directly, on a start and on a cancel alike.
     Lobby::OnScreenHidden(*g, lobby, screen);
@@ -438,49 +432,42 @@ void MenuDllHooks::hideAndReport(void* self, const uintptr_t baseTeardownRva,
 
 void __fastcall MenuDllHooks::sub_1000D190(void* self)
 {
-    hideAndReport(self, 0x0000BC20, &Stats::kLayoutSs2V22, Lobby::kLobbySs2V22);
+    hideAndReport(self, 0x0000BC20, Stats::kLayoutSs2V22, Lobby::kLobbySs2V22);
 }
 
 void __fastcall MenuDllHooks::sub_1000D390(void* self)
 {
-    hideAndReport(self, 0x0000BDF0, &Stats::kLayoutRwV24, Lobby::kLobbyRwV24);
+    hideAndReport(self, 0x0000BDF0, Stats::kLayoutRwV24, Lobby::kLobbyRwV24);
 }
 
 void __fastcall MenuDllHooks::sub_10002080(void* self)
 {
-    hideAndReport(self, 0x00001A10, nullptr, Lobby::kLobbyGoldEn);
+    hideAndReport(self, 0x00001A10, Stats::kLayoutGoldEn, Lobby::kLobbyGoldEn);
 }
 
 void __fastcall MenuDllHooks::sub_100020B0_fr(void* self)
 {
-    hideAndReport(self, 0x00001A10, nullptr, Lobby::kLobbyGoldFr);
+    hideAndReport(self, 0x00001A10, Stats::kLayoutGoldFr, Lobby::kLobbyGoldFr);
 }
 
 void __fastcall MenuDllHooks::sub_100020B0_ru(void* self)
 {
-    hideAndReport(self, 0x00001A10, nullptr, Lobby::kLobbyGoldRu);
+    hideAndReport(self, 0x00001A10, Stats::kLayoutGoldRu, Lobby::kLobbyGoldRu);
 }
 
 void __fastcall MenuDllHooks::sub_10001F60(void* self)
 {
-    hideAndReport(self, 0x00001A30, nullptr, Lobby::kLobbySsV12);
+    hideAndReport(self, 0x00001A30, Stats::kLayoutSsV12, Lobby::kLobbySsV12);
 }
 
 void __fastcall MenuDllHooks::sub_10001FC0(void* self)
 {
-    hideAndReport(self, 0x00001A90, nullptr, Lobby::kLobbySsV10);
+    hideAndReport(self, 0x00001A90, Stats::kLayoutSsV10, Lobby::kLobbySsV10);
 }
 
 void __fastcall MenuDllHooks::sub_1000D440(void* self)
 {
-    hideAndReport(self, 0x0000BEB0, nullptr, Lobby::kLobbyRwV23);
-}
-
-// The v2.2 menu with a new network version. Its game dll is RW2.4's, which the
-// report has not been checked against.
-void __fastcall MenuDllHooks::sub_1000D190_eu(void* self)
-{
-    hideAndReport(self, 0x0000BC20, nullptr, Lobby::kLobbySs2V22);
+    hideAndReport(self, 0x0000BEB0, Stats::kLayoutRwV23, Lobby::kLobbyRwV23);
 }
 
 // The original is __thiscall with no stack arguments and a plain ret, which is a

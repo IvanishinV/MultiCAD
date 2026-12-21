@@ -140,7 +140,7 @@ Inside `players[i]`:
 | `name` | string | `""` | yes | nickname, **not unique**, see 6 |
 | `netId` | int | — | **yes** | the player's lobby colour as RGB565, `0..65535`; unique within a match, see 7 |
 | `country` | int | `-1` | **usually** | nation number `0..254`, meaning is per-`mod` |
-| `team` | int | — | yes | opaque grouping key, read raw from the record |
+| `team` | int | `-1` (SS1 only) | yes | opaque grouping key, read raw from the record; SS1 records have none, see below |
 | `score` | int | — | yes | matches the game's own results screen |
 | `destroyed` | object | — | yes | 8 branches, all always present |
 | `lost` | object | — | yes | same 8 branches |
@@ -149,7 +149,13 @@ Inside `players[i]`:
 
 `destroyed` and `lost` always carry all eight of `infantry`, `tanks`, `vehicles`,
 `planes`, `antiAirs`, `artillery`, `huges`, `miscs`. Column totals are not sent —
-sum them yourself.
+sum them yourself. Sudden Strike 1 counts only infantry, tanks, artillery, vehicles
+and planes; its `antiAirs`, `huges` and `miscs` are always `0`.
+
+**Sudden Strike 1 keeps the nation in the record instead of the team.** There
+`team` comes from the lobby snapshot, the same per-client source as `country`, and
+is `-1` when the snapshot was missed. `country` is `0..3`, and falls back to the
+record's own nation when no snapshot was captured.
 
 **`mod` is not the raw ini value.** It is the text after the last `": "` in
 `[StartUp] ProcessName`, or the whole value when there is no separator — so
@@ -161,8 +167,8 @@ on it.
 **`players[]` rows are not guaranteed to be human players.** The library drops
 rows absent from the lobby snapshot, but when no snapshot was captured it keeps
 every occupied record slot — which on the host can include AI and neutral
-factions. Such rows show `country: -1` and `outcome: "unknown"` while real rows
-carry verdicts; use that as the heuristic if you need one. This also means the
+factions. Such rows show `outcome: "unknown"` while real rows carry verdicts, and
+outside SS1 also `country: -1`; use that as the heuristic if you need one. This also means the
 *row set itself* can differ between host and client.
 
 **Timestamps** are always `YYYY-MM-DDTHH:MM:SS.mmmZ` — three-digit milliseconds,
@@ -246,6 +252,7 @@ time.
 - **The row set.** Host-only AI/neutral slots have been observed producing a
   4-row report from the host and a 2-row report from the client of the same match.
 - `country` — from a per-client lobby snapshot; `-1` when it was missed.
+- `team`, in SS1 only — from the same snapshot; `-1` when it was missed.
 - `map`, `mapScheme` — normally identical, but either can be empty on a client
   that missed its capture window, and `map` differs if a player renamed the file.
 - `mod` — free text from each install's ini.
@@ -284,7 +291,8 @@ two teams, are untested.
    every client reliably agrees on. Do **not** include timestamps, nicknames, or
    `country`. Including `mod`, `map` or `mapScheme` is tempting but each can be
    empty or `-1` on one client and set on another, which silently prevents
-   corroboration — if you use them, treat `""` and `-1` as wildcards.
+   corroboration — if you use them, treat `""` and `-1` as wildcards. The same
+   holds for an SS1 `team` of `-1`.
 7. Group by that fingerprint; treat a match as corroborated when two reports carry
    different `reporter.netId` **and** different `installId`.
 8. Reconcile small disagreements rather than rejecting: prefer each player's own
@@ -310,12 +318,16 @@ and rosters that never corroborate elsewhere.
 | version | behaviour |
 |---|---|
 | Sudden Strike: Resource War v2.4, incl. RWG 1.0-3.6 and RWG Truth of War | full report |
-| Sudden Strike 2 v2.2, Hidden Stroke 2, FMRM 2.1.5.3 | full report |
+| Sudden Strike: Resource War v2.3, Confrontation: Battle for Black Gold | full report |
+| Sudden Strike 2 v2.2, Hidden Stroke 2, FMRM 2.1.5.3, Confrontation: Europe 2015 and Black Sea | full report |
+| Sudden Strike Gold (EN, DE, FR, RU), Gold HD v1.2 | five branches, team from the lobby; see 3 |
+| Sudden Strike 1.0, 1.2, HD v1.1 | as Gold |
 | everything else | nothing sent |
 
-Both supported families are confirmed in play: two clients, corroborating reports,
-outcomes and sender resolved, including under duplicate nicknames and when a
-player quits mid-match.
+Resource War v2.4 and Sudden Strike 2 v2.2 are confirmed in play: two clients,
+corroborating reports, outcomes and sender resolved, including under duplicate
+nicknames and when a player quits mid-match. The other versions are mapped from
+their dlls and not yet tested in play.
 
 An unsupported build sends **nothing at all** rather than something wrong. A
 supported build whose addresses no longer match is caught by a signature check and

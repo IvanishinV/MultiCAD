@@ -156,7 +156,7 @@ Sent when you close the results screen — see
 [report-format.md](doc/report-format.md) for exactly what it contains. Nothing
 identifies your machine. Remove the line to stop.
 
-> 💡 Note: Only SS 2 and SS:RW 2.4 based games report.
+> 💡 Note: Only SS 1, SS 2 and SS:RW based games report.
 
 ### Lobby Notices
 

@@ -1239,5 +1239,5 @@ const std::array hooks_menu_ss_black_sea_europe_2015
     HookSpec{0x1AC60, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1001AC60_bs_eu_2015)},
 
     // Lobby notices; the lobby input is patches_menu_ss_2_v2_2's.
-    HookSpec{0x0D190, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000D190_eu)},
+    HookSpec{0x0D190, reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000D190)},
 };
