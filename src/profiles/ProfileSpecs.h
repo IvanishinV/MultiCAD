@@ -101,6 +101,9 @@ const std::array hooks_game_ss_gold_en
     HookSpec{0x8E8D0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0x8E960, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0x8EAD0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0x7F340, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_gold_en
@@ -224,6 +227,9 @@ const std::array hooks_game_ss_gold_de_ru
     HookSpec{0x91760, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0x917E0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0x91950, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0x81F80, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_gold_de_ru
@@ -345,6 +351,9 @@ const std::array hooks_game_ss_gold_fr
     HookSpec{0x91CC0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0x91D40, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0x91E60, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0x822C0, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_gold_fr
@@ -464,6 +473,9 @@ const std::array hooks_game_ss_gold_hd_v1_2
     HookSpec{0x8E8D0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0x8E960, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0x8EAD0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0x7F340, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_gold_hd_v1_2
@@ -555,6 +567,9 @@ const std::array hooks_game_ss_ru
     HookSpec{0x80FA0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0x81020, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0x80D20, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0x727C0, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_ru
@@ -656,6 +671,9 @@ const std::array hooks_game_ss_hd_v1_1
     HookSpec{0x80FA0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0x81020, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0x80D20, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0x727C0, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_hd_v1_1
@@ -754,6 +772,9 @@ const std::array hooks_game_ss_cd_en
     HookSpec{0x914E0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0x91560, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0x916D0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0x81F20, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_cd_en
@@ -865,6 +886,9 @@ const std::array hooks_game_ss_2_v2_2
     HookSpec{0xCACD0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0xCAD50, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0xCAF30, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0xB2630, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_2_v2_2
@@ -968,6 +992,9 @@ const std::array hooks_game_ss_rw_v2_3
     HookSpec{0xC5600, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0xC5680, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0xC5820, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0xAE9D0, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array hooks_menu_ss_rw_v2_3
@@ -1034,6 +1061,9 @@ const std::array hooks_game_ss_rw_v2_4
     HookSpec{0xC5610, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0xC5690, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0xC5830, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0xAE9D0, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_ss_rw_v2_4
@@ -1179,6 +1209,9 @@ const std::array hooks_game_black_gold
     HookSpec{0xC5530, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0xC55B0, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0xC5750, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
+
+    // Keeps the player colours exact: the interface brightness (BrightnessScm0) merged them
+    HookSpec{0xAE9B0, reinterpret_cast<uintptr_t>(&GameDllHooks::buildPlayerPalette_ver<V>)},
 };
 
 const std::array patches_game_black_gold

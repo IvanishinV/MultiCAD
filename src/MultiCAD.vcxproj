@@ -114,6 +114,7 @@
     <ClInclude Include="patcher\DllVersionDetector.h" />
     <ClInclude Include="patcher\GameDllHooks.h" />
     <ClInclude Include="patcher\GameGlobals.h" />
+    <ClInclude Include="patcher\PlayerColours.h" />
     <ClInclude Include="patcher\ViewPacing.h" />
     <ClInclude Include="patcher\AutoSave.h" />
     <ClInclude Include="patcher\LdrNotification.h" />

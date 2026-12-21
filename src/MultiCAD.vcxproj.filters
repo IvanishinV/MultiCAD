@@ -141,6 +141,9 @@
     <ClInclude Include="patcher\GameGlobals.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
+    <ClInclude Include="patcher\PlayerColours.h">
+      <Filter>Header Files\Patcher</Filter>
+    </ClInclude>
     <ClInclude Include="patcher\LdrNotification.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>

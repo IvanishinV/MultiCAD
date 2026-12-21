@@ -8,6 +8,7 @@
 #include "ProfileFactory.h"
 #include "MemoryRelocator.h"
 #include "CodePatcher.h"
+#include "PlayerColours.h"
 #include "UIFilter.h"
 #include "ScaledPresenter.h"
 
@@ -1089,6 +1090,9 @@ void readMainSurfaceRect(const S32 sx, const S32 sy, const S32 width, const S32 
 // 0x10001be0
 void convertNotMagentaColors(const Pixel* input, Pixel* output, const S32 count)
 {
+    if (input == output)
+        PlayerColours::restore(output, count);
+
     for (S32 x = 0; x < count; ++x)
     {
         const Pixel pixel = input[x];

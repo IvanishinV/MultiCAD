@@ -2,6 +2,7 @@
 #include "GameDllHooks.h"
 #include "UiFilter.h"
 #include "GameIni.h"
+#include "PlayerColours.h"
 #include "types.h"
 
 #include <bit>
@@ -2428,6 +2429,22 @@ static int findDrawListRecord(const uint8_t* const nodes, int index, const uint8
         index = *reinterpret_cast<const int16_t*>(node);
     }
     return -1;
+}
+
+int GameDllHooks::buildPlayerPalette(const PlayerPaletteAddresses& a, Pixel* const palette)
+{
+    constexpr S32 kPaletteSize = 0x100;
+    constexpr S32 kPlayerRecordSize = 0xB5;
+
+    auto* const g = globals_;
+    std::copy_n(g->getPtr<Pixel>(a.userPalette), kPaletteSize, palette);
+
+    const uint8_t* colour = g->getPtr<uint8_t>(a.playerColours);
+    for (S32 i = 0; i < PlayerColours::kCount; ++i, colour += kPlayerRecordSize)
+        std::memcpy(&palette[PlayerColours::kFirstSlot + i], colour, sizeof(Pixel));
+
+    PlayerColours::keep(palette);
+    return kPaletteSize * sizeof(Pixel);
 }
 
 // Objects re-register unchanged records while the view scrolls. The game checks for duplicates only in the

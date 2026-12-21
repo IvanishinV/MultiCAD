@@ -543,6 +543,28 @@ template<> struct DrawListTraits<GameVersion::SS_RW_V2_3>         { static const
 template<> struct DrawListTraits<GameVersion::SS_RW_V2_4>         { static constexpr DrawListAddresses addresses{ 0x10A5D28, 0x107DD08, 0x97950,  0x10A5D50, 0x10A950C, 0x10A9508, 0x107C2E8 }; };
 template<> struct DrawListTraits<GameVersion::SS_BLACK_GOLD>      { static constexpr DrawListAddresses addresses{ 0x1095ED8, 0x106DEB8, 0x97920,  0x1095F00, 0x10996BC, 0x10996B8, 0x106C498 }; };
 
+template<GameVersion Version>
+struct PlayerPaletteTraits;
+
+struct PlayerPaletteAddresses
+{
+    uintptr_t userPalette;      // user.pl, 256 RGB565 entries
+    uintptr_t playerColours;    // RGB565 of player 0, one every 0xB5-byte player record
+};
+
+//                                                                                                userPalette playerColours
+template<> struct PlayerPaletteTraits<GameVersion::SS_V1_0>            { static constexpr PlayerPaletteAddresses addresses{ 0x370BA0,  0x1E8CB9 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_HD_V1_1_RU>      { static constexpr PlayerPaletteAddresses addresses{ 0x370BA0,  0x1E8CB9 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_V1_2>            { static constexpr PlayerPaletteAddresses addresses{ 0x383F20,  0x1FB451 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_GOLD_DE>         { static constexpr PlayerPaletteAddresses addresses{ 0x383E90,  0x1FB3E9 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_GOLD_EN>         { static constexpr PlayerPaletteAddresses addresses{ 0x383EC0,  0x1FB421 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_GOLD_FR>         { static constexpr PlayerPaletteAddresses addresses{ 0x387EB0,  0x1FF409 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_GOLD_HD_1_2_INT> { static constexpr PlayerPaletteAddresses addresses{ 0x383EC0,  0x1FB421 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_2>               { static constexpr PlayerPaletteAddresses addresses{ 0x106F26C, 0x892FD1 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_RW_V2_3>         { static constexpr PlayerPaletteAddresses addresses{ 0x10AE644, 0x8C2269 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_RW_V2_4>         { static constexpr PlayerPaletteAddresses addresses{ 0x10AE644, 0x8C2269 }; };
+template<> struct PlayerPaletteTraits<GameVersion::SS_BLACK_GOLD>      { static constexpr PlayerPaletteAddresses addresses{ 0x109E7F4, 0x8C2419 }; };
+
 
 constexpr uint32_t kRowStrideOldDwordSize = 0x10;
 constexpr uint32_t kRowStrideOldShift = 6;
@@ -1311,6 +1333,13 @@ public:
         return addDrawListRecord(DrawListTraits<V>::addresses, layer, record);
     }
 
+    // Generates the interface palette "!gen!": user.pl with the player colours in slots 0x40..0x4C
+    template<GameVersion V>
+    static int  __declspec(noinline) __cdecl    buildPlayerPalette_ver(const char* /*args*/, Pixel* palette, int /*size*/)
+    {
+        return buildPlayerPalette(PlayerPaletteTraits<V>::addresses, palette);
+    }
+
     // Template functions to disable/enable in-game UI
     template<GameVersion V>
     static void __declspec(noinline) __cdecl    addUiElement_ver(UiElementBase* self, int type)
@@ -1454,6 +1483,7 @@ private:
     static void drawFogOnWorld_v2(const FogDrawData& data);
 
     static int  addDrawListRecord(const DrawListAddresses& addresses, int layer, const uint8_t* record);
+    static int  buildPlayerPalette(const PlayerPaletteAddresses& addresses, Pixel* palette);
 
     // Common functions to process strategic map
     static void readStrategicMapFromFile(UiStrategicMapElement* mapData, const ReadStrategicMapData& data);
