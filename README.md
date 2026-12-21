@@ -145,33 +145,28 @@ Both keys are required, otherwise `[StartUp] ProcessName` is used.
 
 ### Match Statistics
 
-Off unless you set an endpoint. Reports carry every player's nickname, so it is
-opt-in:
+Sends the result of each multiplayer match to a stats server: players, teams,
+nations, scores, units destroyed and lost, and who won. Off unless you set an
+endpoint:
 > ```ini
 > [Game]
 > StatsUrl=https://example.org/api/battles/report
 > ```
 
-Sent when you close the results screen — see
-[report-format.md](doc/report-format.md) for exactly what it contains. Nothing
-identifies your machine. Remove the line to stop.
-
-> 💡 Note: Only SS 1, SS 2 and SS:RW based games report.
+Sent when you close the multiplayer results screen — see
+[report-format.md](doc/report-format.md) for details.
 
 ### Lobby Notices
 
-Off unless you set an endpoint. While you host a multiplayer game, its lobby —
-map, seats, players and settings — is sent there until the match starts or you
-leave:
+Announces a multiplayer game you host — map, seats, players and settings — to a
+server that lists open games, from the moment the lobby opens until the match
+starts or you leave. Off unless you set an endpoint:
 > ```ini
 > [Game]
 > LobbyUrl=https://example.org/api/lobby
 > ```
 
-Only the host sends — see [lobby-format.md](doc/lobby-format.md) for what and
-when. Nothing identifies your machine. Remove the line to stop.
-
-> 💡 Note: Only SS 1, SS 2 and SS:RW based games send.
+Only the host sends — see [lobby-format.md](doc/lobby-format.md) for details.
 
 ## Compilation
 

@@ -119,12 +119,12 @@ Inside `slots[i]`:
 | `slot` | int | `0..11` |
 | `state` | enum | `taken`, `open`, `closed` |
 | `name` | string | nickname; `""` unless `taken` |
-| `country` | int | nation: `-1` not chosen, `10` Observer, otherwise `0..4`, whose meaning is per mod (stock RW: Germany, Japan, UK, USA, USSR) |
+| `country` | int | nation: `-1` not chosen, `10` Observer, otherwise `0..4`, whose meaning is per mod (stock RW: Germany, Japan, UK, USA, USSR); SS1 see 6 |
 | `team` | int | `-1` not chosen, otherwise `0..3` |
 | `observer` | bool | `country` is `10` |
 | `ready` | bool | the player pressed READY |
 
-`settings`, as the host set them:
+`settings`, as the host set them; SS1 has fewer, see 6:
 
 | field | notes |
 |---|---|
@@ -158,13 +158,17 @@ by the host's machine, not proof that a game exists.
 request's source address is the host's public address, so a server that shows it
 to others publishes the player's IP.
 
-## 6. Version support
+## 6. Versions
 
-| version | behaviour |
-|---|---|
-| Sudden Strike: Resource War v2.4, incl. RWG 1.0-3.6, RWG Truth of War and Hidden Stroke 2: Resource War | full |
-| Sudden Strike: Resource War v2.3, Confrontation: Battle for Black Gold | full |
-| Sudden Strike 2 v2.2, Hidden Stroke 2, FMRM 2.1.5.3, Confrontation: Europe 2015 and Black Sea | full |
-| Sudden Strike Gold (EN, DE, FR, RU) and Gold HD v1.2 | full, but the game has no `cryptSave`, `victoryPoints` or `scorePerPlayer` - always `false` / `0` - and no Observer; `country` is `0..3` |
-| Sudden Strike 1.0, 1.2 and HD v1.1 | as Gold, and no settings but `speed`: the rest are `0` / `false`. 1.0 is never started from a DirectPlay lobby |
-| everything else | nothing sent |
+Every game MultiCAD supports sends notices, see the
+[README](../README.md#supported-games). A notice does not say which game sent it;
+`mod` is the only hint. A game build MultiCAD does not recognise sends nothing.
+
+Games built on Sudden Strike 1 differ:
+
+- There is no Observer. `country` is `-1` or `0..3`, `observer` is always `false`
+  and `observers` `0`.
+- The game has no `cryptSave`, `victoryPoints` or `scorePerPlayer`; they are
+  always `false` / `0`.
+- 1.0, 1.2 and HD v1.1 have no setting but `speed`; the rest of `settings` is
+  `0` / `false`. 1.0 is never started from a DirectPlay lobby.
