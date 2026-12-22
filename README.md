@@ -1,213 +1,167 @@
 # MultiCAD
 
-**MultiCAD** is a universal graphics DLL replacement for **Sudden Strike**, **Sudden Strike Forever**, and related games.
-It supports **any custom screen resolution** from 640x480 up to 3840x2160 (4K) — note that higher resolutions may be a bit laggy — and includes various bug fixes across different game versions.
+A replacement graphics DLL for **Sudden Strike**, **Sudden Strike 2**, their add-ons and
+[mods](#supported-games). It runs the game at any resolution from 640x480 to 3840x2160 and
+fixes bugs of the original games.
 
-## Supported Games
-
-### Original Games
-
-| Game                             | Status | Versions / Languages  | Fixes       |
-|----------------------------------|--------|-----------------------|-------------|
-| **Sudden Strike**                |   ✔   | 1.0: de, ru, 1.2: en  | 2 bug fixes |
-| **Sudden Strike Forever**        |   ✔   | en, de, fr, ru, ch    | 7 bug fixes |
-| **Sudden Strike Gold**           |   ✔   | en, de, fr, ru        | 7 bug fixes |
-| **Sudden Strike 2**              |   ✔   | 2.2                   | 6 bug fixes |
-| **Sudden Strike: Resource War**  |   ✔   | 2.3, 2.4              | 6 bug fixes |
-
-### Red Ice Team Games
-
-| Game                             | Status | Fixes       |
-|----------------------------------|--------|-------------|
-| **Black Gold**                   |   ✔   | 6 bug fixes |
-| **Black Sea**                    |   ✔   | 6 bug fixes |
-| **Cold War Conflicts**           |   ✔   | 6 bug fixes |
-| **Europe 2015**                  |   ✔   | 6 bug fixes |
-| **Gulf War**                     |   ✔   | 6 bug fixes |
-
-### Mods
-
-| Game                             | Status | Versions / Languages  | Fixes       |
-|----------------------------------|--------|-----------------------|-------------|
-| **Sudden Strike HD v1.1**        |   ✔   | en, ru                | 2 bug fixes |
-| **Sudden Strike Gold HD v1.2**   |   ✔   | en, de, fr, ru        | 7 bug fixes |
-| **APRM**                         |   ✔   | 3.0, 3.1, 4.0         | 7 bug fixes |
-| **AXPRM**                        |   ✔   | 2.0                   | 7 bug fixes |
-| **TWO**                          |   ✔   | en                    | 7 bug fixes |
-| **Eastern Front Mod**            |   ✔   |                       | 6 bug fixes |
-| **FMRM**                         |   ✔   | 2.1.5.3               | 6 bug fixes |
-| **Hidden Stroke 2 APRM**         |   ✔   |                       | 6 bug fixes |
-| **Hidden Stroke 2 Fusion**       |   ✔   |                       | 6 bug fixes |
-| **Hidden Stroke 2 Resource War** |   ✔   |                       | 6 bug fixes |
-| **Hidden Stroke 3**              |   ✔   |                       | 6 bug fixes |
-| **Hidden Stroke 4**              |   ✔   |                       | 6 bug fixes |
-| **Liberation Mod**               |   ✔   | 2.75, 5.1, 5.3        | 6 bug fixes |
-| **LRM**                          |   ✔   | 5.1                   | 6 bug fixes |
-| **MWM 3**                        |   ✔   |                       | 6 bug fixes |
-| **Neddus Stroke**                |   ✔   |                       | 6 bug fixes |
-| **PWM**                          |   ✔   | 2.0, 3.0              | 6 bug fixes |
-| **RCM**                          |   ✔   | 2.7                   | 6 bug fixes |
-| **RWM 6.x**                      |   ✔   | 6.5, 6.6, 6.71, 6.8   | 6 bug fixes |
-| **RWM 8.x**                      |   ✔   | 8.0, 8.5              | 6 bug fixes |
-| **RWG**                          |   ✔   | 1.0-3.6               | 6 bug fixes |
-| **RWG Truth of War**             |   ✔   | en, de, fr, ru        | 6 bug fixes |
-| **Vietnam Project**              |   ✔   | 1.0, 1.1, 1.2         | 6 bug fixes |
-| **Warzone 2**                    |   ✔   |                       | 6 bug fixes |
-| **World at War**                 |   ✔   | 0.5                   | 6 bug fixes |
-
-> 💡 Note: `Audio Mixer Zero-Volume Fix` restores the game volume in the audio mixer to full if it was set to zero. Applies to **all versions**.
+- Any resolution, fullscreen without changing the display mode, or in a window
+- Bug fixes for every supported version
+- Restores full game volume if it was set to zero in the Windows audio mixer
+- Multiplayer autosave every 5 minutes
+- Alt + Y hides the in-game UI
+- Optional match results and lobby notices sent to a server of your choice
 
 ## Installation
 
-1. Download the latest precompiled `cadMulti.dll` file from the [Releases](../../releases/latest) page.
-2. Place `cadMulti.dll` into the folder containing the original `cad*.dll` files (typically the game directory).
-3. Open the game's ini in the game folder — `sudtest.ini` for Sudden Strike and most mods, `sudfmrm.ini` for FMRM, `aprmnew.ini` for Hidden Stroke 2 APRM, or `gulfwar.ini`, `blackgold.ini`, `blacksea.ini`, `euro2015.ini` for the Confrontation titles — and set **at least one** `SSDraw` entry to `cadMulti.dll`. The Confrontation titles use their own prefix in place of `SSDraw`: `GWDraw`, `BGDraw`, `BSDraw` and `EUDraw` respectively. Example:
-> ```ini
-> [Game]
-> SSDraw1=cad640.dll
-> SSDraw2=cad1024.dll
-> SSDraw3=cadMulti.dll
-> ```
+1. Download `cadMulti.dll` from [Releases](../../releases/latest).
+2. Put it next to the game's `cad*.dll` files, usually in the game folder.
+3. In the game's ini, set at least one `SSDraw` entry to it:
+   ```ini
+   [Game]
+   SSDraw1=cad640.dll
+   SSDraw2=cad1024.dll
+   SSDraw3=cadMulti.dll
+   ```
 4. Launch the game.
 
-> 💡 Note: If the game fails to launch or closes immediately with no error, it usually means the required Microsoft Visual C++ runtime is missing. You have two options to fix this:
-> 1. Install the Microsoft Visual C++ 2015-2022 Redistributable: [vc_redist.x86.exe](https://aka.ms/vc14/vc_redist.x86.exe).
-> 2. Alternatively, use [cadMulti_mt.dll](../../releases/latest), which works without installing any additional runtime (slightly larger than cadMulti.dll)
+Most games use `sudtest.ini`. The exceptions:
 
-## Configuration
+| Game                 | Ini file        | Entry    |
+|----------------------|-----------------|----------|
+| FMRM                 | `sudfmrm.ini`   | `SSDraw` |
+| Hidden Stroke 2 APRM | `aprmnew.ini`   | `SSDraw` |
+| Gulf War             | `gulfwar.ini`   | `GWDraw` |
+| Black Gold           | `blackgold.ini` | `BGDraw` |
+| Black Sea            | `blacksea.ini`  | `BSDraw` |
+| Europe 2015          | `euro2015.ini`  | `EUDraw` |
 
-### Resolution Setup
+**Game closes right away with no error?** The Visual C++ runtime is missing. Install
+[vc_redist.x86.exe](https://aka.ms/vc14/vc_redist.x86.exe), or use `cadMulti_mt.dll` from the
+same release, which needs no runtime.
 
-The game launches at your desktop resolution by default — no configuration needed.
+## Settings
 
-To set a specific resolution, add a `Resolution` line **anywhere after** the `[Game]` header in the game's ini:
-> ```ini
-> [Game]
-> Resolution=1600x900
-> SSDraw1=cad640.dll
-> SSDraw2=cad1024.dll
-> SSDraw3=cadMulti.dll
-> ```
-Restart the game to apply the change.
+None are required. Add them to the `[Game]` section of the same ini and restart the game.
 
-`FullScreen=0` in the same section runs the game in a window instead, which now draws and tracks the cursor correctly at any resolution.
+| Setting           | What it does                                                         | Default            |
+|-------------------|----------------------------------------------------------------------|--------------------|
+| `Resolution`      | Screen size, such as `1600x900`                                      | desktop resolution |
+| `FullScreen`      | `0` runs the game in a window                                        | `1`                |
+| `Borderless`      | `0` brings back the old exclusive 16-bit fullscreen                  | `1`                |
+| `Scaling`         | How a smaller picture fills the screen: `smooth`, `sharp`, `stretch` | `smooth`           |
+| `UIToggleKey`     | Letter or digit pressed with Alt to hide the in-game UI              | `Y`                |
+| `ScrollPacing`    | `1` scrolls at the same speed on any display                         | `0`                |
+| `AutoSaveMinutes` | Multiplayer autosave interval; `0` turns it off                      | `5`                |
+| `StatsUrl`        | Server that receives match results                                   | none               |
+| `LobbyUrl`        | Server that receives the games you host                              | none               |
 
-`FullScreen=1` runs borderless: the game covers the screen without changing the display mode, and a smaller picture, such as the 800x600 menu, is scaled to fit. `Borderless=0` brings back the old exclusive 16-bit mode.
+### Display
 
-The scaling is smooth, as the display did it in the old fullscreen mode, using Direct3D 11 when it is available. `Scaling=sharp` keeps every game pixel the same crisp size instead, and `Scaling=stretch` is a plain stretch, which repeats whole pixels, so some come out wider than others.
+`Resolution` takes 640x480 to 3840x2160; a value outside that range is ignored with a message.
+Heights are rounded down to a multiple of 8, and in a window widths to a multiple of 16.
+Very high resolutions may be a bit laggy.
 
-> 💡 Note: `Resolution` must be between 640x480 and 3840x2160; values outside that range are ignored
-> with a message. The renderer needs a height divisible by 8, so heights are rounded down to the
-> nearest multiple of 8. In a window the width is likewise rounded down to a multiple of 16.
-> With no `Resolution` line, your desktop resolution is used.
+Fullscreen is borderless: the game covers the screen without changing the display mode, and a
+smaller picture, such as the 800x600 menu, is scaled to fit. `smooth` scales as the display did
+in the old fullscreen mode, using Direct3D 11 when available; `sharp` keeps every game pixel the
+same size; `stretch` repeats whole pixels, so some come out wider than others.
 
-### UI Toggle Hotkey
+### Scroll speed
 
-You can temporarily disable or enable the in-game UI overlay by pressing:
+The game moves the view a fixed distance every frame, so it scrolls about 3× as fast at 180 Hz
+as at 60 Hz, and slows down where many units are on screen. `ScrollPacing=1` scrolls at the
+60 Hz speed everywhere; you may want to raise the scroll speed slider afterwards. SS:RW 2.4
+based games only, such as RWG.
 
-**Alt + Y**
+### Multiplayer autosave
 
-This can be useful when taking screenshots or when the UI interferes with gameplay.
+A match cut short by a crash or a dropped player can be loaded like any other saved game. Saves
+are named after the date and time, the map and the number of players, such as
+`autosave 2026-12-22 14-35 (RWG3_45) Katon 2x2 1_0 4p`.
 
-To use another key with Alt, set a letter or digit in the `[Game]` section:
-> ```ini
-> [Game]
-> UIToggleKey=H
-> ```
+Every player gets the same save, with MultiCAD or not, but only the first player in the list
+sends it, or the next one if they leave, so their `AutoSaveMinutes` is the one that counts.
+MultiCAD keeps the 3 newest autosaves of the match being played and never deletes those of
+earlier matches.
 
-### Scroll Speed
+### Match statistics and lobby notices
 
-The game moves the view a fixed distance every frame, so it scrolls faster on a
-high refresh rate display — about 3× at 180 Hz — and slows down where many units
-are on screen. To scroll at the same speed everywhere, as on the 60 Hz displays
-the game was made for:
-> ```ini
-> [Game]
-> ScrollPacing=1
-> ```
+`StatsUrl` receives the players, teams, nations, scores, units destroyed and lost, and the
+winner of each multiplayer match when you close the results screen. `LobbyUrl` receives the
+map, seats, players and settings of a game you host, from when the lobby opens until the match
+starts or you leave. See [report-format.md](doc/report-format.md) and
+[lobby-format.md](doc/lobby-format.md).
 
-Takes effect from the next match. You may want to raise the scroll speed slider
-afterwards.
+### For mod authors
 
-> 💡 Note: Only SS:RW 2.4 based games, such as RWG.
+Name your mod in `[Launcher]` so the splash and match reports show its version. Both keys are
+needed, otherwise `[StartUp] ProcessName` is used.
+```ini
+[Launcher]
+ModName=FMRM
+ModVer=2.1.5.4
+```
 
-### Multiplayer Autosave
+## Supported games
 
-On by default: saves a multiplayer match every 5 minutes of play, so a match cut
-short by a crash or a dropped player can be continued like any other saved game.
-To save at another interval, in minutes, or to turn it off with `0`:
-> ```ini
-> [Game]
-> AutoSaveMinutes=10
-> ```
+| Game                        | Versions / languages   | Fixes |
+|-----------------------------|------------------------|-------|
+| Sudden Strike               | 1.0: de, ru; 1.2: en   | 2     |
+| Sudden Strike Forever       | en, de, fr, ru, ch     | 7     |
+| Sudden Strike Gold          | en, de, fr, ru         | 7     |
+| Sudden Strike 2             | 2.2                    | 6     |
+| Sudden Strike: Resource War | 2.3, 2.4               | 6     |
 
-Each save is named after the sender's date and time, the map and the number of
-players, such as `autosave 2026-12-22 14-35 (RWG3_45) Katon 2x2 1_0 4p`; dots in
-the map name become `_`. A match resumed from an autosave keeps its map name.
+<details>
+<summary><b>Red Ice Team games and mods</b> (30)</summary>
 
-Every player gets the same save, MultiCAD or not, but only the first player in the
-list sends it — the next one if they leave — so their setting is the one that counts.
-With MultiCAD, each player keeps only the 3 newest autosaves of the match being
-played; autosaves of earlier matches are never deleted.
+| Red Ice Team game           | Fixes |
+|-----------------------------|-------|
+| Black Gold                  | 6     |
+| Black Sea                   | 6     |
+| Cold War Conflicts          | 6     |
+| Europe 2015                 | 6     |
+| Gulf War                    | 6     |
 
-### Mod Name and Version
+| Mod                          | Versions / languages | Fixes |
+|------------------------------|----------------------|-------|
+| Sudden Strike HD v1.1        | en, ru               | 2     |
+| Sudden Strike Gold HD v1.2   | en, de, fr, ru       | 7     |
+| APRM                         | 3.0, 3.1, 4.0        | 7     |
+| AXPRM                        | 2.0                  | 7     |
+| TWO                          | en                   | 7     |
+| Eastern Front Mod            |                      | 6     |
+| FMRM                         | 2.1.5.3              | 6     |
+| Hidden Stroke 2 APRM         |                      | 6     |
+| Hidden Stroke 2 Fusion       |                      | 6     |
+| Hidden Stroke 2 Resource War |                      | 6     |
+| Hidden Stroke 3              |                      | 6     |
+| Hidden Stroke 4              |                      | 6     |
+| Liberation Mod               | 2.75, 5.1, 5.3       | 6     |
+| LRM                          | 5.1                  | 6     |
+| MWM 3                        |                      | 6     |
+| Neddus Stroke                |                      | 6     |
+| PWM                          | 2.0, 3.0             | 6     |
+| RCM                          | 2.7                  | 6     |
+| RWM 6.x                      | 6.5, 6.6, 6.71, 6.8  | 6     |
+| RWM 8.x                      | 8.0, 8.5             | 6     |
+| RWG                          | 1.0-3.6              | 6     |
+| RWG Truth of War             | en, de, fr, ru       | 6     |
+| Vietnam Project              | 1.0, 1.1, 1.2        | 6     |
+| Warzone 2                    |                      | 6     |
+| World at War                 | 0.5                  | 6     |
 
-*For mod authors.* Declare your mod so the splash and match reports show the
-right version:
-> ```ini
-> [Launcher]
-> ModName=FMRM
-> ModVer=2.1.5.4
-> ```
+</details>
 
-Both keys are required, otherwise `[StartUp] ProcessName` is used.
+## Building
 
-### Match Statistics
-
-Sends the result of each multiplayer match to a stats server: players, teams,
-nations, scores, units destroyed and lost, and who won. Off unless you set an
-endpoint:
-> ```ini
-> [Game]
-> StatsUrl=https://example.org/api/battles/report
-> ```
-
-Sent when you close the multiplayer results screen — see
-[report-format.md](doc/report-format.md) for details.
-
-### Lobby Notices
-
-Announces a multiplayer game you host — map, seats, players and settings — to a
-server that lists open games, from the moment the lobby opens until the match
-starts or you leave. Off unless you set an endpoint:
-> ```ini
-> [Game]
-> LobbyUrl=https://example.org/api/lobby
-> ```
-
-Only the host sends — see [lobby-format.md](doc/lobby-format.md) for details.
-
-## Compilation
-
-To build the project from source:
-
-### Requirements
-
-- Windows 10 or 11
-- Visual Studio 2022 or later
-- Visual C++ build tools
-
-### Steps
-
-1. Clone or download this repository.
-2. Open `MultiCAD.sln` in **Visual Studio 2022**.
-3. Choose the `Release`, `Release_MT` or `Debug` configuration.
-4. Build the solution.
+On Windows 10 or 11, open `MultiCAD.sln` in Visual Studio 2022 or later with the C++ build
+tools, and build `Release`, `Release_MT` (the DLL that needs no runtime) or `Debug`.
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+MIT, see [LICENSE](LICENSE).
 
 ## Contact
 
-For author information and ways to get in touch, see the [Contact Information](CONTACT.md) file.
+For the author and ways to get in touch, see [CONTACT.md](CONTACT.md).
