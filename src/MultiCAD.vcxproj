@@ -103,6 +103,7 @@
     <ClInclude Include="core\renderer.h" />
     <ClInclude Include="core\resource.h" />
     <ClInclude Include="core\ScaledPresenter.h" />
+    <ClInclude Include="core\ZoomScaler.h" />
     <ClInclude Include="core\ScreenConfig.h" />
     <ClInclude Include="core\types.h" />
     <ClInclude Include="core\util.h" />
@@ -117,6 +118,7 @@
     <ClInclude Include="patcher\PlayerColours.h" />
     <ClInclude Include="patcher\ViewPacing.h" />
     <ClInclude Include="patcher\AutoSave.h" />
+    <ClInclude Include="patcher\LiveZoom.h" />
     <ClInclude Include="patcher\LoadingNames.h" />
     <ClInclude Include="patcher\LdrNotification.h" />
     <ClInclude Include="patcher\MemoryRelocator.h" />
@@ -148,6 +150,7 @@
     </ClCompile>
     <ClCompile Include="core\renderer.cpp" />
     <ClCompile Include="core\ScaledPresenter.cpp" />
+    <ClCompile Include="core\ZoomScaler.cpp" />
     <ClCompile Include="core\ScreenConfig.cpp" />
     <ClCompile Include="core\util.cpp" />
     <ClCompile Include="main.cpp" />
@@ -156,6 +159,7 @@
     <ClCompile Include="patcher\GameDllHooks.cpp" />
     <ClCompile Include="patcher\ViewPacing.cpp" />
     <ClCompile Include="patcher\AutoSave.cpp" />
+    <ClCompile Include="patcher\LiveZoom.cpp" />
     <ClCompile Include="patcher\LoadingNames.cpp" />
     <ClCompile Include="patcher\MenuDllHooks.cpp" />
     <ClCompile Include="patcher\PatchInstallers.cpp" />

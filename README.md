@@ -51,6 +51,10 @@ None are required. Add them to the `[Game]` section of the same ini and restart 
 | `Scaling`         | How a smaller picture fills the screen: `smooth`, `sharp`, `stretch` | `smooth`           |
 | `UIToggleKey`     | Letter or digit pressed with Alt to hide the in-game UI              | `Y`                |
 | `ScrollPacing`    | `1` scrolls at the same speed on any display                         | `0`                |
+| `ZoomIn`          | How far the wheel zooms the map in, up to `4`; `1` turns it off      | `2`                |
+| `ZoomOut`         | How far the wheel zooms the map out, up to `4`; `1` turns it off     | `2`                |
+| `ZoomSteps`       | Wheel notches to double the zoom                                     | `4`                |
+| `ZoomFilter`      | How the zoomed-in map is scaled: `sharp`, `smooth`                   | `sharp`            |
 | `AutoSaveMinutes` | Multiplayer autosave interval; `0` turns it off                      | `5`                |
 | `StatsUrl`        | Server that receives match results                                   | none               |
 | `LobbyUrl`        | Server that receives the games you host                              | none               |
@@ -72,6 +76,14 @@ The game moves the view a fixed distance every frame, so it scrolls about 3× as
 as at 60 Hz, and slows down where many units are on screen. `ScrollPacing=1` scrolls at the
 60 Hz speed everywhere; you may want to raise the scroll speed slider afterwards. SS:RW 2.4
 based games only, such as RWG.
+
+### Zoom
+
+The mouse wheel zooms the map in and out around the cursor; the interface keeps its size. Each
+notch zooms by the same ratio, `ZoomSteps` of them to double it, up to `ZoomIn` and `ZoomOut`.
+Zooming out stops before the view passes 3840x2160 or the map's size. Zoomed in, `sharp` keeps
+every map pixel the same size and `smooth` blends them; zoomed out, each screen pixel averages
+the map pixels it covers.
 
 ### Multiplayer autosave
 

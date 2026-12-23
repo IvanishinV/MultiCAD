@@ -72,6 +72,9 @@
     <ClInclude Include="core\ScaledPresenter.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
+    <ClInclude Include="core\ZoomScaler.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
     <ClInclude Include="core\resource.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
@@ -138,6 +141,9 @@
     <ClInclude Include="patcher\AutoSave.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
+    <ClInclude Include="patcher\LiveZoom.h">
+      <Filter>Header Files\Patcher</Filter>
+    </ClInclude>
     <ClInclude Include="patcher\LoadingNames.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
@@ -200,6 +206,9 @@
     <ClCompile Include="core\ScaledPresenter.cpp">
       <Filter>Source Files\Core</Filter>
     </ClCompile>
+    <ClCompile Include="core\ZoomScaler.cpp">
+      <Filter>Source Files\Core</Filter>
+    </ClCompile>
     <ClCompile Include="stats\OutcomeHook.cpp">
       <Filter>Source Files\Stats</Filter>
     </ClCompile>
@@ -231,6 +240,9 @@
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\AutoSave.cpp">
+      <Filter>Source Files\Patcher</Filter>
+    </ClCompile>
+    <ClCompile Include="patcher\LiveZoom.cpp">
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\LoadingNames.cpp">

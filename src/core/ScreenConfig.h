@@ -25,6 +25,35 @@ namespace Graphics
     constexpr DWORD kWindowedStyle = WS_CAPTION | WS_SYSMENU;
 }
 
+// The main, back and stencil buffers: rows of the map view in a ring that scrolls with it.
+// The screen's size, unless the zoom makes the view larger.
+class Ring
+{
+public:
+    static S32 width_;
+    static S32 height_;
+    static S32 widthInBytes_;
+    static S32 sizeInPixels_;
+    static S32 sizeInBytes_;
+
+    static void UpdateSize(S32 width, S32 height)
+    {
+        width_ = width;
+        height_ = height;
+        widthInBytes_ = width * sizeof(Pixel);
+        sizeInPixels_ = width * height;
+        sizeInBytes_ = sizeInPixels_ * sizeof(Pixel);
+    }
+};
+
+// What surface.renderer points at: the screen, or a layer the zoom puts in its place.
+class RendererTarget
+{
+public:
+    static S32 width_;
+    static S32 height_;
+};
+
 class Screen
 {
 public:
@@ -49,6 +78,10 @@ public:
         sizeInPixels_ = width * height;
         sizeInBytes_ = sizeInPixels_ * sizeof(Pixel);
         sizeInDoublePixels_ = sizeInPixels_ * sizeof(Pixel) * 2;
+
+        Ring::UpdateSize(width, height);
+        RendererTarget::width_ = width;
+        RendererTarget::height_ = height;
     }
 
     static void UpdateToOrigSize()
@@ -65,6 +98,10 @@ public:
         sizeInPixels_ = width * height;
         sizeInBytes_ = sizeInPixels_ * sizeof(Pixel);
         sizeInDoublePixels_ = sizeInPixels_ * sizeof(Pixel) * 2;
+
+        Ring::UpdateSize(width, height);
+        RendererTarget::width_ = width;
+        RendererTarget::height_ = height;
     }
 
     static void GetNativeResolution(S32& width, S32& height)

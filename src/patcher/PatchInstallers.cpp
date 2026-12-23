@@ -10,6 +10,7 @@
 #include "ViewPacing.h"
 #include "AutoSave.h"
 #include "LoadingNames.h"
+#include "LiveZoom.h"
 
 bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
@@ -94,6 +95,9 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
     AutoSave::Install(globals, version);
     LoadingNames::Install(globals, version);
 
+    globals.addReloc(state.patchSession.reloc.gaps);
+    LiveZoom::Install(globals, version);
+
     return true;
 }
 
@@ -105,6 +109,7 @@ bool UninstallGamePatches(TargetState& state)
         state.patchEngine.reset();
     }
 
+    LiveZoom::Uninstall();
     GameDllHooks::shutdown();
 
     GetUIFilter().setEnabled(true);

@@ -3,6 +3,7 @@
 #include "UiFilter.h"
 #include "GameIni.h"
 #include "PlayerColours.h"
+#include "LiveZoom.h"
 #include "types.h"
 
 #include <bit>
@@ -1345,7 +1346,10 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170_fr()
 
 void GameDllHooks::drawDecorUiElements(const DrawDecorUiElementData& data)
 {
-    for (UIRenderElement* uiObj = data.uiRenderElem; uiObj; uiObj = uiObj->prev)
+    // Zoomed, LiveZoom draws the decor on the screen at its size, not into the map picture.
+    const bool zoomed = LiveZoom::IsActive();
+
+    for (UIRenderElement* uiObj = zoomed ? nullptr : data.uiRenderElem; uiObj; uiObj = uiObj->prev)
     {
         if (GetUIFilter().shouldIgnoreDecor(uiObj->type))
             continue;
@@ -1358,7 +1362,10 @@ void GameDllHooks::drawDecorUiElements(const DrawDecorUiElementData& data)
     auto sub_100564F0 = data.getFirstDecorUi;
     auto sub_10056530 = data.getNextDecorUi;
 
-    sub_1006AEA0();
+    // The map under the cursor into what it keeps, in screen coordinates. Zoomed, the cursor
+    // keeps the frame as drawn instead.
+    if (!zoomed)
+        sub_1006AEA0();
 
 
     GameData2 gd{};
@@ -1387,19 +1394,26 @@ void GameDllHooks::drawDecorUiElements(const DrawDecorUiElementData& data)
     auto cad_2A90 = *reinterpret_cast<void(__cdecl**)(int, int, int, int)>(data.cadPtr + off2);
 
     int* div16Ptr = data.closedAreaGameDataArray;
+    const bool redirected = LiveZoom::BeginWorld();
+    bool copied = false;
     if (sub_100564F0(div16Ptr, &gd))
     {
+        copied = true;
         do
         {
             if (gd.cellMask == 16)
                 cad_2B90(gd.alignX, gd.alignY, gd.allowX, gd.allowY);
             else
                 cad_2A90(gd.alignX, gd.alignY, gd.allowX - gd.alignX + 1, gd.allowY - gd.alignY + 1);
+
+            if (redirected)
+                LiveZoom::NoteCopy(gd.alignX, gd.alignY, gd.allowX, gd.allowY);
         } while (sub_10056530(div16Ptr, &gd));
     }
 
-    const int x1 = std::min((data.surfaceWidth - 1) >> 4, *div16Ptr - 1);
-    const int y1 = std::min((data.surfaceHeight - 1) >> 3, * (div16Ptr + 1) - 1);
+    // Zoomed out, the map grid covers the buffers, larger than the screen.
+    const int x1 = std::min((std::max(data.surfaceWidth, Ring::width_) - 1) >> 4, *div16Ptr - 1);
+    const int y1 = std::min((std::max(data.surfaceHeight, Ring::height_) - 1) >> 3, * (div16Ptr + 1) - 1);
 
     for (int row = 0; row <= y1; ++row)
     {
@@ -1411,6 +1425,9 @@ void GameDllHooks::drawDecorUiElements(const DrawDecorUiElementData& data)
                 line[j] = (val & 0xBF) | 0x18;
         }
     }
+
+    if (redirected)
+        LiveZoom::EndWorld(copied);
 }
 
 
@@ -3726,8 +3743,12 @@ void GameDllHooks::drawFogOnStrategicMap(UiStrategicMapElement* mapData, const F
     }
 
     // Draw screen rectangle
-    int rectWidth = static_cast<int>(data.cadPtr->surface.width / scale);
-    int rectHeight = static_cast<int>(data.cadPtr->surface.height / scale);
+    int shownWidth = data.cadPtr->surface.width;
+    int shownHeight = data.cadPtr->surface.height;
+    LiveZoom::ShownSize(shownWidth, shownHeight);
+
+    int rectWidth = static_cast<int>(shownWidth / scale);
+    int rectHeight = static_cast<int>(shownHeight / scale);
 
     int left = static_cast<int>(centerX + data.mapPosX / scale);
     int right = left + rectWidth - 1;
@@ -3782,12 +3803,17 @@ void GameDllHooks::drawScreenRectOnStrategicMap(UiStrategicMapElement* mapData, 
 {
     data.fn1(mapData, offsetX, offsetY);
 
+    // Must match the rect drawFogOnStrategicMap draws: these mark its old and new places for redraw.
+    int shownWidth = g_moduleState->surface.width;
+    int shownHeight = g_moduleState->surface.height;
+    LiveZoom::ShownSize(shownWidth, shownHeight);
+
     auto drawRect = [&](int centerX, int centerY)
         {
             const double scale = 64.0 * data.mapHeight / mapData->viewWidth;
 
-            int rectWidth = static_cast<int>(g_moduleState->surface.width / scale);
-            int rectHeight = static_cast<int>(g_moduleState->surface.height / scale);
+            int rectWidth = static_cast<int>(shownWidth / scale);
+            int rectHeight = static_cast<int>(shownHeight / scale);
 
             int left = static_cast<int>(strategicMapLeft(mapData) + mapData->viewWidth / 2 + centerX / scale);
             int right = left + rectWidth - 1;
@@ -3945,7 +3971,7 @@ void GameDllHooks::drawUiElement(UiElementBase* self, const DrawUiElementData& d
 
 void GameDllHooks::calculateClosedArea(UiElementBase* self, const CalculateClosedAreaData& data)
 {
-    if (GetUIFilter().shouldIgnore(self->type))
+    if (GetUIFilter().shouldIgnore(self->type) || LiveZoom::IsActive())
         return;
 
     data.fn_794B0(data.dword_103CF10, 30, self->leftX, self->topY, self->rightX, self->bottomY);
@@ -3995,6 +4021,17 @@ int  __declspec(noinline) __fastcall GameDllHooks::calculateCursorType(UiElement
     return 1;
 }
 
+// Event coordinates inside an area. Zoomed, the battlefield gets them where the stretched
+// picture shows the mouse.
+static void areaEventPoint(const int tag, const int left, const int top, int& x, int& y)
+{
+    if (tag == 'FILD')
+        LiveZoom::ToView(x, y);
+
+    x -= left;
+    y -= top;
+}
+
 void GameDllHooks::dispatchMouseButtonEvent(const DispatchMouseButtonEventData& data)
 {
     const int mouseX = data.mouseX;
@@ -4026,11 +4063,15 @@ void GameDllHooks::dispatchMouseButtonEvent(const DispatchMouseButtonEventData& 
 
         if (area->flags & data.eventTag)
         {
+            int x = mouseX;
+            int y = mouseY;
+            areaEventPoint(area->tag, left, top, x, y);
+
             writeEventToRingBuffer(
                 area->tag,
                 data.eventTag,
-                mouseX - left,
-                mouseY - top);
+                x,
+                y);
 
             // Stop propagation
             if (area->flags & UI_STOP_PROPAGATION)
@@ -4072,11 +4113,15 @@ void GameDllHooks::dispatchMouseMoveEvent(const DispatchMouseMoveEventData& data
 
         if (wasInside && !isInside && (area->flags & UI_MOUSE_LEAVE))
         {
+            int x = data.mouseX;
+            int y = data.mouseY;
+            areaEventPoint(area->tag, left, top, x, y);
+
             writeEventToRingBuffer(
                 area->tag,
                 UI_MOUSE_LEAVE,
-                data.mouseX - left,
-                data.mouseY - top);
+                x,
+                y);
         }
     }
 
@@ -4115,11 +4160,15 @@ void GameDllHooks::dispatchMouseMoveEvent(const DispatchMouseMoveEventData& data
         // MouseEnter
         if (!wasInside && (area->flags & UI_MOUSE_ENTER))
         {
+            int x = data.mouseX;
+            int y = data.mouseY;
+            areaEventPoint(area->tag, left, top, x, y);
+
             writeEventToRingBuffer(
                 area->tag,
                 UI_MOUSE_ENTER,
-                data.mouseX - left,
-                data.mouseY - top);
+                x,
+                y);
         }
 
         // MouseMove / Hover
@@ -4127,11 +4176,15 @@ void GameDllHooks::dispatchMouseMoveEvent(const DispatchMouseMoveEventData& data
         {
             if (area->flags & UI_MOUSE_MOVE)
             {
+                int x = data.mouseX;
+                int y = data.mouseY;
+                areaEventPoint(area->tag, left, top, x, y);
+
                 writeEventToRingBuffer(
                     area->tag,
                     UI_MOUSE_MOVE,
-                    data.mouseX - left,
-                    data.mouseY - top);
+                    x,
+                    y);
             }
 
             if (area->flags & UI_STOP_PROPAGATION)
@@ -4193,6 +4246,8 @@ int __declspec(noinline) __cdecl     GameDllHooks::dispatchWndMessage(const Disp
     {
         tick = *dword_11070710 ? GetTickCount() : data.a3;
 
+        LiveZoom::OnMouseButton(a2, *mouseX, *mouseY);
+
         switch (a2)
         {
         case WM_MOUSEMOVE:
@@ -4202,6 +4257,7 @@ int __declspec(noinline) __cdecl     GameDllHooks::dispatchWndMessage(const Disp
 
             *mouseX = (unsigned short)a4;
             *mouseY = HIWORD(a4);
+            LiveZoom::OnMouseMove();
 
             dispatchMouseMoveEvent(prevX, prevY, *mouseX, *mouseY);
 
@@ -4271,6 +4327,10 @@ int __declspec(noinline) __cdecl     GameDllHooks::dispatchWndMessage(const Disp
 
         case WM_RBUTTONDBLCLK:
             dispatchMouseButtonEvent(256);
+            break;
+
+        case WM_MOUSEWHEEL:
+            LiveZoom::OnWheel(GET_WHEEL_DELTA_WPARAM(static_cast<WPARAM>(a3)));
             break;
 
         default:
