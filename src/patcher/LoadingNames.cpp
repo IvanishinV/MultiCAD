@@ -161,7 +161,9 @@ namespace LoadingNames
             || std::memcmp(brightenCall - sizeof(kArguments), kArguments, sizeof(kArguments)) != 0
             || !IsCallTo(brightenCall, brighten))
         {
+#ifdef _DEBUG
             OutputDebugStringA("[MultiCAD] loading names: the shade code does not match\n");
+#endif
             return false;
         }
 
