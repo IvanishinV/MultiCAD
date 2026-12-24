@@ -989,6 +989,7 @@ const std::array hooks_game_ss_rw_v2_3
     HookSpec{0x95AA0, reinterpret_cast<uintptr_t>(&GameDllHooks::addUiElement_ver<V>)},
     HookSpec{0x9DC00, reinterpret_cast<uintptr_t>(&GameDllHooks::drawUiElement_ver<V>)},
     HookSpec{0x9DCD0, reinterpret_cast<uintptr_t>(&GameDllHooks::calculateClosedArea_ver<V>)},
+    HookSpec{0x9DCF0, reinterpret_cast<uintptr_t>(&GameDllHooks::calculateCursorType)},
     HookSpec{0xC5600, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseButtonEvent_ver<V>)},
     HookSpec{0xC5680, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchMouseMoveEvent_ver<V>)},
     HookSpec{0xC5820, reinterpret_cast<uintptr_t>(&GameDllHooks::dispatchWndMessage_ver<V>)},
