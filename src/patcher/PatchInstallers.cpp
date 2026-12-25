@@ -11,6 +11,7 @@
 #include "AutoSave.h"
 #include "LoadingNames.h"
 #include "LiveZoom.h"
+#include "SavedSeats.h"
 
 bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
@@ -175,6 +176,9 @@ bool InstallMenuPatches(TargetState& state, uintptr_t base, size_t size, const s
         ShowErrorAsync("Couldn't patch game dll due to some error. Contact the author.");
         return false;
     }
+
+    GameGlobals globals(module.base);
+    SavedSeats::Install(globals, version);
 
     return true;
 }

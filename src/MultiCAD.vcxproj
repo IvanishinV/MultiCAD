@@ -120,6 +120,7 @@
     <ClInclude Include="patcher\AutoSave.h" />
     <ClInclude Include="patcher\LiveZoom.h" />
     <ClInclude Include="patcher\LoadingNames.h" />
+    <ClInclude Include="patcher\SavedSeats.h" />
     <ClInclude Include="patcher\LdrNotification.h" />
     <ClInclude Include="patcher\MemoryRelocator.h" />
     <ClInclude Include="patcher\MenuDllHooks.h" />
@@ -161,6 +162,7 @@
     <ClCompile Include="patcher\AutoSave.cpp" />
     <ClCompile Include="patcher\LiveZoom.cpp" />
     <ClCompile Include="patcher\LoadingNames.cpp" />
+    <ClCompile Include="patcher\SavedSeats.cpp" />
     <ClCompile Include="patcher\MenuDllHooks.cpp" />
     <ClCompile Include="patcher\PatchInstallers.cpp" />
     <ClCompile Include="stats\MatchStatsReader.cpp" />

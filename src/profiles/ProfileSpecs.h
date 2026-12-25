@@ -216,7 +216,7 @@ const std::array hooks_game_ss_gold_de_ru
     // Fixes a null pointer dereferences (issues reported via dumps from Eugin 'Bulldozer' Banks)
     HookSpec{0x1D9E0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1001D240)},
     HookSpec{0x6F530, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1006CC60_de)},
-    HookSpec{0x5C170, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1005C170_de)},
+    HookSpec{0x5E7B0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_1005C170_de)},
     HookSpec{0x9CD23, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_10099E01_de)},
 
     // Hooks for disabling UI via shortcut

@@ -7,7 +7,7 @@ fixes bugs of the original games.
 - Any resolution, fullscreen without changing the display mode, or in a window
 - Bug fixes for every supported version
 - Restores full game volume if it was set to zero in the Windows audio mixer
-- Multiplayer autosave every 5 minutes
+- Multiplayer autosave every 5 minutes and when a player loses connection
 - Alt + Y hides the in-game UI
 - Optional match results and lobby notices sent to a server of your choice
 
@@ -55,7 +55,7 @@ None are required. Add them to the `[Game]` section of the same ini and restart 
 | `ZoomOut`         | How far the wheel zooms the map out, up to `4`; `1` turns it off     | `2`                |
 | `ZoomSteps`       | Wheel notches to double the zoom                                     | `4`                |
 | `ZoomFilter`      | How the zoomed-in map is scaled: `sharp`, `smooth`                   | `sharp`            |
-| `AutoSaveMinutes` | Multiplayer autosave interval; `0` turns it off                      | `5`                |
+| `AutoSaveMinutes` | Multiplayer autosave interval; `0` also turns off drop saves         | `5`                |
 | `StatsUrl`        | Server that receives match results                                   | none               |
 | `LobbyUrl`        | Server that receives the games you host                              | none               |
 
@@ -89,12 +89,24 @@ the map pixels it covers.
 
 A match cut short by a crash or a dropped player can be loaded like any other saved game. Saves
 are named after the date and time, the map and the number of players, such as
-`autosave 2026-12-22 14-35 (RWG3_45) Katon 2x2 1_0 4p`.
+`autosave 2026-12-22 14-35 (RWG3_45) Katon 2x2 1_0 4p`. Cyrillic letters in the name are written
+in Latin ones.
 
 Every player gets the same save, with MultiCAD or not, but only the first player in the list
 sends it, or the next one if they leave, so their `AutoSaveMinutes` is the one that counts.
 MultiCAD keeps the 3 newest autosaves of the match being played and never deletes those of
 earlier matches.
+
+When the others vote out a player who lost connection, everyone left who has MultiCAD also gets a
+save made just before that player's units are given away, such as
+`dropped Ivan 2026-12-22 14-35 (RWG3_45) Katon 2x2 1_0 4p`. MultiCAD never deletes these. A player
+who quits the match doesn't cause one, and neither does one who is already defeated.
+`AutoSaveMinutes=0` turns them off too.
+
+To go on with everyone, host the save and have the others join. Each player needs a copy of it in
+their saves folder; a copy of anyone's will do. If the host has MultiCAD, each player gets back the
+seat saved under their name, otherwise the seat in their own save or another free one. The others
+don't need MultiCAD for that.
 
 ### Match statistics and lobby notices
 
