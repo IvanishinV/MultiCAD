@@ -13,6 +13,7 @@
 doc/*
 !doc/report-format.md
 !doc/lobby-format.md
+!doc/bug-fixes.md
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs

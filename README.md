@@ -129,52 +129,54 @@ ModVer=2.1.5.4
 
 ## Supported games
 
-| Game                        | Versions / languages   | Fixes |
-|-----------------------------|------------------------|-------|
-| Sudden Strike               | 1.0: de, ru; 1.2: en   | 2     |
-| Sudden Strike Forever       | en, de, fr, ru, ch     | 7     |
-| Sudden Strike Gold          | en, de, fr, ru         | 7     |
-| Sudden Strike 2             | 2.2                    | 6     |
-| Sudden Strike: Resource War | 2.3, 2.4               | 6     |
+The last column counts bugs of the original game that MultiCAD fixes; see [the list](doc/bug-fixes.md).
+
+| Game                        | Versions / languages | Bugs fixed     |
+|-----------------------------|----------------------|----------------|
+| Sudden Strike               | 1.0: de, ru; 1.2: en | 1.0: 6; 1.2: 7 |
+| Sudden Strike Forever       | en, de, fr, ru, ch   | 12             |
+| Sudden Strike Gold          | en, de, fr, ru       | 12             |
+| Sudden Strike 2             | 2.2                  | 11             |
+| Sudden Strike: Resource War | 2.3, 2.4             | 11             |
 
 <details>
 <summary><b>Red Ice Team games and mods</b> (30)</summary>
 
-| Red Ice Team game           | Fixes |
-|-----------------------------|-------|
-| Black Gold                  | 6     |
-| Black Sea                   | 6     |
-| Cold War Conflicts          | 6     |
-| Europe 2015                 | 6     |
-| Gulf War                    | 6     |
+| Red Ice Team game  | Bugs fixed |
+|--------------------|------------|
+| Black Gold         | 11         |
+| Black Sea          | 11         |
+| Cold War Conflicts | 11         |
+| Europe 2015        | 11         |
+| Gulf War           | 11         |
 
-| Mod                          | Versions / languages | Fixes |
-|------------------------------|----------------------|-------|
-| Sudden Strike HD v1.1        | en, ru               | 2     |
-| Sudden Strike Gold HD v1.2   | en, de, fr, ru       | 7     |
-| APRM                         | 3.0, 3.1, 4.0        | 7     |
-| AXPRM                        | 2.0                  | 7     |
-| TWO                          | en                   | 7     |
-| Eastern Front Mod            |                      | 6     |
-| FMRM                         | 2.1.5.3              | 6     |
-| Hidden Stroke 2 APRM         |                      | 6     |
-| Hidden Stroke 2 Fusion       |                      | 6     |
-| Hidden Stroke 2 Resource War |                      | 6     |
-| Hidden Stroke 3              |                      | 6     |
-| Hidden Stroke 4              |                      | 6     |
-| Liberation Mod               | 2.75, 5.1, 5.3       | 6     |
-| LRM                          | 5.1                  | 6     |
-| MWM 3                        |                      | 6     |
-| Neddus Stroke                |                      | 6     |
-| PWM                          | 2.0, 3.0             | 6     |
-| RCM                          | 2.7                  | 6     |
-| RWM 6.x                      | 6.5, 6.6, 6.71, 6.8  | 6     |
-| RWM 8.x                      | 8.0, 8.5             | 6     |
-| RWG                          | 1.0-3.6              | 6     |
-| RWG Truth of War             | en, de, fr, ru       | 6     |
-| Vietnam Project              | 1.0, 1.1, 1.2        | 6     |
-| Warzone 2                    |                      | 6     |
-| World at War                 | 0.5                  | 6     |
+| Mod                          | Versions / languages | Bugs fixed |
+|------------------------------|----------------------|------------|
+| Sudden Strike HD v1.1        | en, ru               | 5          |
+| Sudden Strike Gold HD v1.2   | en, de, fr, ru       | 11         |
+| APRM                         | 3.0, 3.1, 4.0        | 12         |
+| AXPRM                        | 2.0                  | 11         |
+| TWO                          | en                   | 12         |
+| Eastern Front Mod            |                      | 11         |
+| FMRM                         | 2.1.5.3              | 11         |
+| Hidden Stroke 2 APRM         |                      | 11         |
+| Hidden Stroke 2 Fusion       |                      | 11         |
+| Hidden Stroke 2 Resource War |                      | 11         |
+| Hidden Stroke 3              |                      | 11         |
+| Hidden Stroke 4              |                      | 11         |
+| Liberation Mod               | 2.75, 5.1, 5.3       | 11         |
+| LRM                          | 5.1                  | 11         |
+| MWM 3                        |                      | 11         |
+| Neddus Stroke                |                      | 11         |
+| PWM                          | 2.0, 3.0             | 11         |
+| RCM                          | 2.7                  | 11         |
+| RWM 6.x                      | 6.5, 6.6, 6.71, 6.8  | 11         |
+| RWM 8.x                      | 8.0, 8.5             | 11         |
+| RWG                          | 1.0-3.6              | 11         |
+| RWG Truth of War             | en, de, fr, ru       | 11         |
+| Vietnam Project              | 1.0, 1.1, 1.2        | 11         |
+| Warzone 2                    |                      | 11         |
+| World at War                 | 0.5                  | 11         |
 
 </details>
 
