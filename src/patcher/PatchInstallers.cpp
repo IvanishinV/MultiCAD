@@ -10,6 +10,7 @@
 #include "ViewPacing.h"
 #include "AutoSave.h"
 #include "LoadingNames.h"
+#include "SaveMessage.h"
 #include "LiveZoom.h"
 #include "SavedSeats.h"
 #include "RouterSearch.h"
@@ -97,6 +98,7 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
     ViewPacing::Install(globals, version);
     AutoSave::Install(globals, version);
     LoadingNames::Install(globals, version);
+    SaveMessage::Install(globals, version);
 
     globals.addReloc(state.patchSession.reloc.gaps);
     LiveZoom::Install(globals, version);

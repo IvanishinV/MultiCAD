@@ -147,6 +147,9 @@
     <ClInclude Include="patcher\LoadingNames.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
+    <ClInclude Include="patcher\SaveMessage.h">
+      <Filter>Header Files\Patcher</Filter>
+    </ClInclude>
     <ClInclude Include="patcher\SavedSeats.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
@@ -255,6 +258,9 @@
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\LoadingNames.cpp">
+      <Filter>Source Files\Patcher</Filter>
+    </ClCompile>
+    <ClCompile Include="patcher\SaveMessage.cpp">
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\SavedSeats.cpp">

@@ -133,7 +133,7 @@ The last column counts bugs of the original game that MultiCAD fixes; see [the l
 
 | Game                        | Versions / languages | Bugs fixed     |
 |-----------------------------|----------------------|----------------|
-| Sudden Strike               | 1.0: de, ru; 1.2: en | 1.0: 7; 1.2: 8 |
+| Sudden Strike               | 1.0: de, ru; 1.2: en | 1.0: 8; 1.2: 8 |
 | Sudden Strike Forever       | en, de, fr, ru, ch   | 12             |
 | Sudden Strike Gold          | en, de, fr, ru       | 12             |
 | Sudden Strike 2             | 2.2                  | 11             |
@@ -152,7 +152,7 @@ The last column counts bugs of the original game that MultiCAD fixes; see [the l
 
 | Mod                          | Versions / languages | Bugs fixed |
 |------------------------------|----------------------|------------|
-| Sudden Strike HD v1.1        | en, ru               | 6          |
+| Sudden Strike HD v1.1        | en, ru               | 7          |
 | Sudden Strike Gold HD v1.2   | en, de, fr, ru       | 11         |
 | APRM                         | 3.0, 3.1, 4.0        | 12         |
 | AXPRM                        | 2.0                  | 11         |
