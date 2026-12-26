@@ -626,6 +626,15 @@ const std::array patches_game_ss_ru
     // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
     // (now + deadline) / 2 lost the carry of the sum
     PatchSpec{0x4D28B, {0xD8}},             // shr eax, 1 -> rcr eax, 1
+
+    // Fixes a crash when saving a multiplayer game right after an order: the save order took its
+    // name from the first queued order, not from its own entry
+    PatchSpec{0x50055,
+    {
+        0x8B, 0x86, 0x8B, 0x00, 0x00, 0x00,     // mov eax, [esi+8Bh]
+        0x6A, 0x10, 0x5F,                       // push 10h; pop edi
+        0x90
+    }},
 };
 
 const std::array hooks_menu_ss_ru
@@ -721,6 +730,15 @@ const std::array patches_game_ss_hd_v1_1
     // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
     // (now + deadline) / 2 lost the carry of the sum
     PatchSpec{0x4D28B, {0xD8}},             // shr eax, 1 -> rcr eax, 1
+
+    // Fixes a crash when saving a multiplayer game right after an order: the save order took its
+    // name from the first queued order, not from its own entry
+    PatchSpec{0x50055,
+    {
+        0x8B, 0x86, 0x8B, 0x00, 0x00, 0x00,     // mov eax, [esi+8Bh]
+        0x6A, 0x10, 0x5F,                       // push 10h; pop edi
+        0x90
+    }},
 };
 
 const std::array hooks_menu_ss_hd_v1_1_ru
@@ -837,6 +855,15 @@ const std::array patches_game_ss_cd_en
     // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
     // (now + deadline) / 2 lost the carry of the sum
     PatchSpec{0x5B78B, {0xD8}},             // shr eax, 1 -> rcr eax, 1
+
+    // Fixes a crash when saving a multiplayer game right after an order: the save order took its
+    // name from the first queued order, not from its own entry
+    PatchSpec{0x5E645,
+    {
+        0x8B, 0x86, 0x8B, 0x00, 0x00, 0x00,     // mov eax, [esi+8Bh]
+        0x6A, 0x10, 0x5F,                       // push 10h; pop edi
+        0x90
+    }},
 };
 
 const std::array hooks_menu_ss_cd_en

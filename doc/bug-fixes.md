@@ -15,14 +15,14 @@ the [README](../README.md#supported-games) come from the totals here.
 | Crash when a unit picked another one at random and it no longer existed                 |     |     |        |  x   |    x    |     |
 | Crash when checking whether a vehicle can take a load                                   |     |     |        |  x   |    x    |     |
 | Crash while drawing the in-game panel                                                   |     |     |        |  x   |    x    |     |
-| Crash while sending an order that had no units in it                                    |     |     |        |  x   |    x    |     |
+| Crash when a multiplayer game was saved right after an order was given                  |  x  |  x  |   x    |  x   |    x    |     |
 | Crash when the game released memory it no longer owned                                  |     |     |        |  x   |    x    |     |
 | Crash during the final credits after the campaign                                       |     |     |        |      |         |  x  |
 | Crash after pressing PrintScreen at resolutions wider than 1024                         |     |     |        |      |         |  x  |
 | The white frame that marks your view on the strategic map was drawn wrongly             |     |     |        |      |         |  x  |
 | Planes were drawn in the wrong place on the strategic map                               |     |     |        |      |         |  x  |
 | Players' names on the loading screen could have the same colour, such as teal and azure |     |     |        |      |         |  x  |
-| **Total**                                                                               |  6  |  7  |   5    |  12  |    11   |  11 |
+| **Total**                                                                               |  7  |  8  |   6    |  12  |    11   |  11 |
 
 Which column applies to a game:
 

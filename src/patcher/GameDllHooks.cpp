@@ -871,6 +871,7 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170()
     *dword_10295C58 = 2;
 
     int16_t* currentWord = word_10296C63;
+    constexpr size_t kBlockSize = 146;
     for (int i = 0; i < count; ++i, currentWord = currentWord + 73)
     {
         unsigned char flags = *((unsigned char*)currentWord - 3);
@@ -958,7 +959,7 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170()
                 }
                 else if (v5 == 2)
                 {
-                    char* src = *(char**)byte_10296CEE;
+                    char* src = *(char**)(byte_10296CEE + i * kBlockSize);
                     if (src)
                     {
                         for (int k = 0; k < 16; ++k)
@@ -987,7 +988,6 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170()
     memset(byte_102996E0, 0xFF, 0x680);
     byte_102996E0[1664] = -1;
 
-    constexpr size_t kBlockSize = 146;
     for (int i = 0; i < count; ++i)
     {
         char* block = byte_10296CEE + i * kBlockSize;
@@ -1040,6 +1040,7 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170_de()
     *dword_10295C58 = 2;
 
     int16_t* currentWord = word_10296C63;
+    constexpr size_t kBlockSize = 146;
     for (int i = 0; i < count; ++i, currentWord = currentWord + 73)
     {
         unsigned char flags = *((unsigned char*)currentWord - 3);
@@ -1127,7 +1128,7 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170_de()
                 }
                 else if (v5 == 2)
                 {
-                    char* src = *(char**)byte_10296CEE;
+                    char* src = *(char**)(byte_10296CEE + i * kBlockSize);
                     if (src)
                     {
                         for (int k = 0; k < 16; ++k)
@@ -1156,7 +1157,6 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170_de()
     memset(byte_102996E0, 0xFF, 0x680);
     byte_102996E0[1664] = -1;
 
-    constexpr size_t kBlockSize = 146;
     for (int i = 0; i < count; ++i)
     {
         char* block = byte_10296CEE + i * kBlockSize;
@@ -1209,6 +1209,7 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170_fr()
     *dword_10295C58 = 2;
 
     int16_t* currentWord = word_10296C63;
+    constexpr size_t kBlockSize = 146;
     for (int i = 0; i < count; ++i, currentWord = currentWord + 73)
     {
         unsigned char flags = *((unsigned char*)currentWord - 3);
@@ -1296,7 +1297,7 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170_fr()
                 }
                 else if (v5 == 2)
                 {
-                    char* src = *(char**)byte_10296CEE;
+                    char* src = *(char**)(byte_10296CEE + i * kBlockSize);
                     if (src)
                     {
                         for (int k = 0; k < 16; ++k)
@@ -1325,7 +1326,6 @@ void __declspec(noinline) __stdcall  GameDllHooks::sub_1005C170_fr()
     memset(byte_102996E0, 0xFF, 0x680);
     byte_102996E0[1664] = -1;
 
-    constexpr size_t kBlockSize = 146;
     for (int i = 0; i < count; ++i)
     {
         char* block = byte_10296CEE + i * kBlockSize;
