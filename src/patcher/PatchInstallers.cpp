@@ -13,6 +13,7 @@
 #include "LiveZoom.h"
 #include "SavedSeats.h"
 #include "RouterSearch.h"
+#include "LeavePause.h"
 
 bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
@@ -286,6 +287,17 @@ std::vector<TargetInfo> CreatePatchTargets()
         };
         tcpIpTarget.onUnloaded = [](const TargetState& state) { RouterSearch::Uninstall(state.base); };
         targets.push_back(std::move(tcpIpTarget));
+    }
+
+    // DirectPlay itself
+    {
+        TargetInfo directPlayTarget;
+        directPlayTarget.namePart = L"dplayx";
+        directPlayTarget.onLoaded = [](TargetState&, const uintptr_t base, size_t, const std::wstring&)
+        {
+            return LeavePause::Install(base);
+        };
+        targets.push_back(std::move(directPlayTarget));
     }
 
     return targets;

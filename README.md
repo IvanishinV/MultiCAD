@@ -8,6 +8,7 @@ fixes bugs of the original games.
 - Bug fixes for every supported version
 - Restores full game volume if it was set to zero in the Windows audio mixer
 - Multiplayer autosave every 5 minutes and when a player loses connection
+- Shorter waits when opening, joining and leaving a multiplayer game
 - Alt + Y hides the in-game UI
 - Optional match results and lobby notices sent to a server of your choice
 
