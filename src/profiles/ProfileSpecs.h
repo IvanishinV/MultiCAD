@@ -177,6 +177,9 @@ const std::array patches_menu_ss_gold_en
 {
     PatchSpec{0x3A5DC, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100107B0)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x1C3E3, {0x73}},             // ja -> jae
 };
 
 
@@ -301,6 +304,9 @@ const std::array patches_menu_ss_gold_ru
 {
     PatchSpec{0x3A5DC, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10010F90)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x1D21D, {0x73}},             // ja -> jae
 };
 
 
@@ -425,6 +431,9 @@ const std::array patches_menu_ss_gold_fr
 {
     PatchSpec{0x3A5DC, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100107F0)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x1C533, {0x73}},             // ja -> jae
 };
 
 
@@ -524,6 +533,9 @@ const std::array patches_menu_ss_gold_hd_v1_2
     // Lobby notices, as patches_menu_ss_gold_en.
     PatchSpec{0x3A5DC, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100107B0)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x1C3E3, {0x73}},             // ja -> jae
 };
 
 
@@ -629,6 +641,9 @@ const std::array patches_menu_ss_v1_0
 {
     PatchSpec{0x30574, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000A800)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x15882, {0x73}},             // ja -> jae
 };
 
 
@@ -728,6 +743,9 @@ const std::array patches_menu_ss_hd_v1_1
     // Lobby notices, as patches_menu_ss_v1_0.
     PatchSpec{0x30574, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000A800)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x15882, {0x73}},             // ja -> jae
 };
 
 
@@ -834,6 +852,9 @@ const std::array patches_menu_ss_v1_2
 {
     PatchSpec{0x3359C, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_1000B260)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x16B32, {0x73}},             // ja -> jae
 };
 
 
@@ -1010,6 +1031,9 @@ const std::array patches_menu_ss_rw_v2_3
 {
     PatchSpec{0x90574, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10013060)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x22D72, {0x73}},             // ja -> jae
 };
 
 
@@ -1152,12 +1176,20 @@ const std::array patches_menu_ss_2_v2_2
 {
     PatchSpec{0x90574, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_100128D0)))},
+
+    // The 3 s lobby wait, as patches_menu_ss_rw_v2_4.
+    PatchSpec{0x224E2, {0x73}},             // ja -> jae
 };
 
 const std::array patches_menu_ss_rw_v2_4
 {
     PatchSpec{0x90574, PatchSpec::to_bytes(static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(&MenuDllHooks::sub_10012F80)))},
+
+    // Fixes the 3 s wait when the lobby opens: the host sends the next part once the last one's
+    // answer is newer, and its own client answers within the same tick, so each part took the 1 s
+    // resend timeout
+    PatchSpec{0x22CA2, {0x73}},             // ja -> jae
 };
 
 
