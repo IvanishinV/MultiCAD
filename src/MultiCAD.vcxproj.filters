@@ -150,6 +150,9 @@
     <ClInclude Include="patcher\SavedSeats.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
+    <ClInclude Include="patcher\RouterSearch.h">
+      <Filter>Header Files\Patcher</Filter>
+    </ClInclude>
     <ClInclude Include="patcher\GameGlobals.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
@@ -252,6 +255,9 @@
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\SavedSeats.cpp">
+      <Filter>Source Files\Patcher</Filter>
+    </ClCompile>
+    <ClCompile Include="patcher\RouterSearch.cpp">
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\GameDllHooks.cpp">

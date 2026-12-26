@@ -12,6 +12,7 @@
 #include "LoadingNames.h"
 #include "LiveZoom.h"
 #include "SavedSeats.h"
+#include "RouterSearch.h"
 
 bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
@@ -273,6 +274,18 @@ std::vector<TargetInfo> CreatePatchTargets()
         menuTargetBlackSea.onLoaded = InstallMenuPatches;
         menuTargetBlackSea.onUnloaded = UninstallMenuPatches;
         targets.push_back(std::move(menuTargetBlackSea));
+    }
+
+    // DirectPlay's TCP/IP provider
+    {
+        TargetInfo tcpIpTarget;
+        tcpIpTarget.namePart = L"dpwsockx";
+        tcpIpTarget.onLoaded = [](TargetState&, const uintptr_t base, size_t, const std::wstring&)
+        {
+            return RouterSearch::Install(base);
+        };
+        tcpIpTarget.onUnloaded = [](const TargetState& state) { RouterSearch::Uninstall(state.base); };
+        targets.push_back(std::move(tcpIpTarget));
     }
 
     return targets;
