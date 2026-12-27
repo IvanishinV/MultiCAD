@@ -3,6 +3,7 @@
 
 #include "GameIni.h"
 #include "MapFile.h"
+#include "SaveNames.h"
 
 #include <algorithm>
 #include <cctype>
@@ -410,59 +411,10 @@ static size_t StampEnd(const std::string& stem)
     return std::string::npos;
 }
 
-// The games draw text as UTF-8, and most crash on bytes that are not, but open files
-// by the same bytes as ANSI. Only ASCII is right for both.
-static std::string ToAscii(const std::string& text)
-{
-    // U+0430 to U+044F
-    static constexpr const char* kCyrillic[]
-    {
-        "a", "b", "v", "g", "d", "e", "zh", "z", "i", "y", "k", "l", "m", "n", "o", "p",
-        "r", "s", "t", "u", "f", "x", "ts", "ch", "sh", "shch", "", "y", "", "e", "yu", "ya",
-    };
-
-    const int size = static_cast<int>(text.size());
-    std::wstring wide(text.size(), L'\0');
-
-    int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), size, wide.data(), size);
-    if (length <= 0)
-        length = MultiByteToWideChar(CP_ACP, 0, text.data(), size, wide.data(), size);
-
-    wide.resize(static_cast<size_t>(std::max(length, 0)));
-
-    std::string ascii;
-    for (const wchar_t c : wide)
-    {
-        const bool    upper = c >= 0x0410 && c < 0x0430;
-        const wchar_t lower = upper ? static_cast<wchar_t>(c + 0x20) : c;
-
-        if (lower >= 0x0430 && lower < 0x0450)
-        {
-            std::string latin = kCyrillic[lower - 0x0430];
-            if (upper && !latin.empty())
-                latin[0] = static_cast<char>(latin[0] - 'a' + 'A');
-
-            ascii += latin;
-        }
-        else
-        {
-            constexpr UINT kUsAscii = 20127;
-
-            char fit = '_';
-            if (WideCharToMultiByte(kUsAscii, 0, &c, 1, &fit, 1, "_", nullptr) != 1)
-                fit = '_';
-
-            ascii += fit;
-        }
-    }
-
-    return ascii;
-}
-
 // Fit for a file name the menu can show.
 static std::string CleanName(std::string name, const size_t maxLength)
 {
-    name = ToAscii(name);
+    name = SaveNames::ToAscii(name);
 
     for (char& c : name)
     {

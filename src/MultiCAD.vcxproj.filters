@@ -150,6 +150,9 @@
     <ClInclude Include="patcher\SaveMessage.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
+    <ClInclude Include="patcher\SaveNames.h">
+      <Filter>Header Files\Patcher</Filter>
+    </ClInclude>
     <ClInclude Include="patcher\SavedSeats.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
@@ -261,6 +264,9 @@
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\SaveMessage.cpp">
+      <Filter>Source Files\Patcher</Filter>
+    </ClCompile>
+    <ClCompile Include="patcher\SaveNames.cpp">
       <Filter>Source Files\Patcher</Filter>
     </ClCompile>
     <ClCompile Include="patcher\SavedSeats.cpp">

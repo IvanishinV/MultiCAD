@@ -18,12 +18,14 @@ the [README](../README.md#supported-games) come from the totals here.
 | Crash when a multiplayer game was saved right after an order was given                  |  x  |  x  |   x    |  x   |    x    |     |
 | Crash when the game released memory it no longer owned                                  |     |     |        |  x   |    x    |     |
 | Russian only: a multiplayer save was announced as the player finishing the game         |  x  |     |   x    |      |         |     |
+| A save name Windows can't use, such as CON, stopped the multiplayer match on every PC   |  x  |  x  |   x    |  x   |    x    |  x  |
+| A Russian save name stopped the match on PCs where Windows isn't Russian                |     |  x  |        |  x   |    x    |     |
 | Crash during the final credits after the campaign                                       |     |     |        |      |         |  x  |
 | Crash after pressing PrintScreen at resolutions wider than 1024                         |     |     |        |      |         |  x  |
 | The white frame that marks your view on the strategic map was drawn wrongly             |     |     |        |      |         |  x  |
 | Planes were drawn in the wrong place on the strategic map                               |     |     |        |      |         |  x  |
 | Players' names on the loading screen could have the same colour, such as teal and azure |     |     |        |      |         |  x  |
-| **Total**                                                                               |  8  |  8  |   7    |  12  |    11   |  11 |
+| **Total**                                                                               |  9  | 10  |   8    |  14  |   13    | 12  |
 
 Which column applies to a game:
 
