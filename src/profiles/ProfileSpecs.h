@@ -201,7 +201,7 @@ const std::array hooks_game_ss_gold_de_ru
     HookSpec{0x58370, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_10055E00)},
     HookSpec{0x58400, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_10055E90)},
     HookSpec{0x584B0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_10055F40)},
-    HookSpec{0x58450, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_10055FE0)},
+    HookSpec{0x58540, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_10055FE0)},
     HookSpec{0x58580, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_10056030)},
     HookSpec{0x586B0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_10056170)},
     HookSpec{0x588E0, reinterpret_cast<uintptr_t>(&GameDllHooks::sub_100563B0)},
