@@ -19,19 +19,93 @@ struct PacingLayout
     uintptr_t addScrollTarget;
 };
 
-// Resource War v2.4, shared by RWG 3.6.
-static constexpr PacingLayout kPacingRwV24
+// Resource War v2.3 and v2.4, RWG, Black Sea and Europe 2015.
+static constexpr PacingLayout kPacingRw
 {
     0x000AE741, 0x00094FC0,
     0x0009510A, 0x0009A4A0,
+};
+
+static constexpr PacingLayout kPacingBlackGold
+{
+    0x000AE721, 0x00094F90,
+    0x000950DA, 0x0009A470,
+};
+
+// v2.2, Hidden Stroke 2, FMRM and Gulf War.
+static constexpr PacingLayout kPacingSs2
+{
+    0x000B23A1, 0x00097D40,
+    0x00097E8A, 0x0009D3D0,
+};
+
+static constexpr PacingLayout kPacingSsV10
+{
+    0x0007260F, 0x0005E830,
+    0x0005E968, 0x00063430,
+};
+
+static constexpr PacingLayout kPacingSsV12
+{
+    0x00081D6F, 0x0006D220,
+    0x0006D358, 0x00071EC0,
+};
+
+static constexpr PacingLayout kPacingGoldEn
+{
+    0x0007F18F, 0x0006A990,
+    0x0006AAC5, 0x0006F740,
+};
+
+static constexpr PacingLayout kPacingGoldDeRu
+{
+    0x00081DCF, 0x0006D3D0,
+    0x0006D508, 0x00072060,
+};
+
+static constexpr PacingLayout kPacingGoldFr
+{
+    0x000820FF, 0x0006D450,
+    0x0006D588, 0x00072070,
 };
 
 static const PacingLayout* PacingLayoutFor(const GameVersion version)
 {
     switch (version)
     {
+    case GameVersion::SS_RW_V2_3:
     case GameVersion::SS_RW_V2_4:
-        return &kPacingRwV24;
+    case GameVersion::SS_BLACK_SEA:
+    case GameVersion::SS_EUROPE_2015:
+        return &kPacingRw;
+
+    case GameVersion::SS_BLACK_GOLD:
+        return &kPacingBlackGold;
+
+    case GameVersion::SS_2:
+    case GameVersion::HS_2:
+    case GameVersion::FMRM_2_1_5_3:
+        return &kPacingSs2;
+
+    case GameVersion::SS_V1_0:
+    case GameVersion::SS_HD_V1_1_RU:
+    case GameVersion::SS_HD_V1_1_EN:
+        return &kPacingSsV10;
+
+    case GameVersion::SS_V1_2:
+        return &kPacingSsV12;
+
+    case GameVersion::SS_GOLD_EN:
+    case GameVersion::SS_GOLD_HD_1_2_RU:
+    case GameVersion::SS_GOLD_HD_1_2_INT:
+        return &kPacingGoldEn;
+
+    case GameVersion::SS_GOLD_DE:
+    case GameVersion::SS_GOLD_RU:
+        return &kPacingGoldDeRu;
+
+    case GameVersion::SS_GOLD_FR:
+        return &kPacingGoldFr;
 
     default:
         return nullptr;

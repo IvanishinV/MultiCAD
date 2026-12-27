@@ -75,8 +75,7 @@ same size; `stretch` repeats whole pixels, so some come out wider than others.
 
 The game moves the view a fixed distance every frame, so it scrolls about 3× as fast at 180 Hz
 as at 60 Hz, and slows down where many units are on screen. `ScrollPacing=1` scrolls at the
-60 Hz speed everywhere; you may want to raise the scroll speed slider afterwards. SS:RW 2.4
-based games only, such as RWG.
+60 Hz speed everywhere; you may want to raise the scroll speed slider afterwards.
 
 ### Zoom
 
