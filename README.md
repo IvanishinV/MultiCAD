@@ -60,6 +60,7 @@ None are required. Add them to the `[Game]` section of the same ini and restart 
 | `AutoSaveMinutes` | Multiplayer autosave interval; `0` also turns off drop saves         | `5`                |
 | `StatsUrl`        | Server that receives match results                                   | none               |
 | `LobbyUrl`        | Server that receives the games you host                              | none               |
+| `Log`             | `1` writes what MultiCAD does to `multicad.log`                      | `0`                |
 
 ### Display
 
@@ -116,6 +117,16 @@ winner of each multiplayer match when you close the results screen. `LobbyUrl` r
 map, seats, players and settings of a game you host, from when the lobby opens until the match
 starts or you leave. See [report-format.md](doc/report-format.md) and
 [lobby-format.md](doc/lobby-format.md).
+
+### Log
+
+`Log=1` writes `multicad.log` next to the ini: the game version MultiCAD found, the display mode,
+which features are on and why the others are off, and whether match results were sent. The file
+starts over once it passes 1 MB. If it doesn't appear, the game didn't load MultiCAD or its
+folder can't be written to.
+
+Attach it when you [report a problem](../../issues). It shows the path of your game folder and
+the server addresses from the ini, without anything after a `?`.
 
 ### For mod authors
 

@@ -98,6 +98,7 @@
     <ClInclude Include="core\BinkVideo.h" />
     <ClInclude Include="core\cad.h" />
     <ClInclude Include="core\GameIni.h" />
+    <ClInclude Include="core\Log.h" />
     <ClInclude Include="core\ModInfo.h" />
     <ClInclude Include="core\pch.h" />
     <ClInclude Include="core\renderer.h" />
@@ -150,6 +151,7 @@
   <ItemGroup>
     <ClCompile Include="core\cad.cpp" />
     <ClCompile Include="core\GameIni.cpp" />
+    <ClCompile Include="core\Log.cpp" />
     <ClCompile Include="core\pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

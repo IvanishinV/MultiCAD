@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "RouterSearch.h"
 #include "ImportHooks.h"
+#include "Log.h"
 
 #include <cstdint>
 #include <cstring>
@@ -112,6 +113,9 @@ namespace RouterSearch
         // A table already patched would chain the hook to itself.
         if (previous != nullptr && previous != reinterpret_cast<void*>(&OnGetProcAddress))
             g_getProcAddress = reinterpret_cast<GetProcAddressFn>(previous);
+
+        if (previous == nullptr)
+            Log::Write("shorter router search: off, the DirectPlay code does not match");
 
         return previous != nullptr;
     }

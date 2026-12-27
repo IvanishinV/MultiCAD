@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "LoadingNames.h"
 
+#include "Log.h"
 #include "cad.h"
 #include "renderer.h"
 
@@ -148,7 +149,10 @@ namespace LoadingNames
     {
         const LoadingNamesLayout* const layout = LayoutFor(version);
         if (layout == nullptr)
+        {
+            Log::Write("loading screen names: off, not needed in this game version");
             return false;
+        }
 
         U8* const colourMerge     = globals.getPtr<U8>(layout->colourMerge);
         U8* const brightenCall    = globals.getPtr<U8>(layout->brightenCall);
@@ -161,9 +165,7 @@ namespace LoadingNames
             || std::memcmp(brightenCall - sizeof(kArguments), kArguments, sizeof(kArguments)) != 0
             || !IsCallTo(brightenCall, brighten))
         {
-#ifdef _DEBUG
-            OutputDebugStringA("[MultiCAD] loading names: the shade code does not match\n");
-#endif
+            Log::Write("loading screen names: off, the game code does not match");
             return false;
         }
 

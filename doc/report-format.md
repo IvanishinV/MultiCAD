@@ -195,7 +195,8 @@ read "two different `installId`s" as proof that two people played.
 
 If the ini cannot be written (read-only game folder) a throwaway id is generated
 **per report**, so that install looks like a stream of distinct ones. Nothing on
-the wire flags this, and there is no local log to notice it by.
+the wire flags this, and a folder that cannot be written has no `multicad.log`
+to notice it by either.
 
 ## 5. Time
 

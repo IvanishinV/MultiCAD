@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "SaveMessage.h"
 
+#include "Log.h"
+
 #include <cstring>
 
 // `mov eax, [edx+0E0h]` in the save command's handler: message 56 of intrtext.dat. Nothing else
@@ -43,6 +45,7 @@ namespace SaveMessage
             && version != GameVersion::SS_HD_V1_1_RU
             && version != GameVersion::SS_HD_V1_1_EN)
         {
+            Log::Write("save message fix: off, not needed in this game version");
             return false;
         }
 
@@ -51,9 +54,7 @@ namespace SaveMessage
         U8* const site = globals.getPtr<U8>(kMessageLoad);
         if (std::memcmp(site, kExpected, sizeof(kExpected)) != 0)
         {
-#ifdef _DEBUG
-            OutputDebugStringA("[MultiCAD] save message: the code does not match\n");
-#endif
+            Log::Write("save message fix: off, the game code does not match");
             return false;
         }
 

@@ -2,6 +2,7 @@
 #include "StatsReporter.h"
 
 #include "GameIni.h"
+#include "Log.h"
 #include "MapFile.h"
 #include "ModInfo.h"
 #include "version.h"
@@ -218,6 +219,7 @@ namespace
     {
         bool  delivered{ false };
         bool  retryable{ false };
+        bool  badAddress{ false };
         DWORD error{ 0 };
         DWORD status{ 0 };
     };
@@ -225,13 +227,28 @@ namespace
     std::string DescribePost(const PostResult& result)
     {
         if (result.delivered)
-            return "ok (HTTP " + std::to_string(result.status) + ")";
+            return "sent, HTTP " + std::to_string(result.status);
+
+        if (result.badAddress)
+            return "not sent, the address in the ini is not a valid http or https URL";
 
         if (result.status != 0)
-            return "REFUSED HTTP " + std::to_string(result.status)
-                 + (result.retryable ? " - will retry" : " - body rejected, discarded");
+            return "refused, HTTP " + std::to_string(result.status);
 
-        return "NO RESPONSE err=" + std::to_string(result.error) + " - will retry";
+        switch (result.error)
+        {
+        case ERROR_WINHTTP_NAME_NOT_RESOLVED: return "not sent, the server name was not found";
+        case ERROR_WINHTTP_CANNOT_CONNECT:    return "not sent, the server does not accept connections";
+        case ERROR_WINHTTP_TIMEOUT:           return "not sent, the server did not answer in time";
+        case ERROR_WINHTTP_SECURE_FAILURE:    return "not sent, the server's certificate was not accepted";
+        default:                              return "not sent, error " + std::to_string(result.error);
+        }
+    }
+
+    void LogReport(const char* const what, const PostResult& result)
+    {
+        Log::Write("%s: %s%s", what, DescribePost(result).c_str(),
+                   result.delivered ? "" : result.retryable ? ", kept for the next match" : ", discarded");
     }
 
     PostResult PostJson(const std::string& url, const std::string& body)
@@ -259,12 +276,13 @@ namespace
         parts.lpszExtraInfo = extra;
         parts.dwExtraInfoLength = ARRAYSIZE(extra);
 
-        if (!WinHttpCrackUrl(wideUrl.c_str(), 0, 0, &parts))
-            return result;
-
         // Only the two web schemes: WinHttpCrackUrl happily parses others.
-        if (parts.nScheme != INTERNET_SCHEME_HTTP && parts.nScheme != INTERNET_SCHEME_HTTPS)
+        if (!WinHttpCrackUrl(wideUrl.c_str(), 0, 0, &parts)
+            || (parts.nScheme != INTERNET_SCHEME_HTTP && parts.nScheme != INTERNET_SCHEME_HTTPS))
+        {
+            result.badAddress = true;
             return result;
+        }
 
         const bool secure = parts.nScheme == INTERNET_SCHEME_HTTPS;
 
@@ -417,6 +435,7 @@ namespace
 
         if (PendingFiles(dir).size() >= kMaxPendingReports)
         {
+            Log::Write("match report: multicad_pending is full, sending without a copy");
             return {};
         }
 
@@ -434,6 +453,7 @@ namespace
         FILE* file = nullptr;
         if (fopen_s(&file, path.c_str(), "wb") != 0 || file == nullptr)
         {
+            Log::Write("match report: no copy could be saved to multicad_pending");
             return {};
         }
 
@@ -478,6 +498,7 @@ namespace
             }
 
             const PostResult result = PostJson(url, body);
+            LogReport("earlier match report", result);
 
             if (result.delivered || !result.retryable)
             {
@@ -572,6 +593,8 @@ namespace Stats
 
         if (!GameIni::Write("Game", "InstallId", fresh))
         {
+            Log::Write("match report: the install id could not be saved to the ini");
+
             // Not cached, so this is a new id per report, not per launch - the
             // server sees one install as a stream of them. A read-only game
             // folder is how this happens.
@@ -678,7 +701,10 @@ namespace Stats
 
         std::string body = ToJson(record);
         if (body.empty() || body.size() > kMaxBodyBytes)
+        {
+            Log::Write("match report: not sent, its size is %u bytes", static_cast<unsigned>(body.size()));
             return;
+        }
 
         std::thread([url, body = std::move(body)]() mutable
             {
@@ -689,9 +715,7 @@ namespace Stats
                 const std::string spooled = SpoolReport(body);
 
                 const PostResult result = PostJson(url, body);
-#ifdef _DEBUG
-                OutputDebugStringA(("[MultiCAD] report: " + DescribePost(result) + "\n").c_str());
-#endif
+                LogReport("match report", result);
 
                 // A rejected body is as finished as a delivered one.
                 if (!spooled.empty() && (result.delivered || !result.retryable))
@@ -741,9 +765,7 @@ namespace Stats
     bool PostOnce(const std::string& url, const std::string& body)
     {
         const PostResult result = PostJson(url, body);
-#ifdef _DEBUG
-        OutputDebugStringA(("[MultiCAD] lobby: " + DescribePost(result) + "\n").c_str());
-#endif
+        Log::Write("lobby notice: %s", DescribePost(result).c_str());
         return result.delivered;
     }
 }

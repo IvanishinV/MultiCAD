@@ -4,6 +4,7 @@
 #include "ResolutionVerifier.h"
 
 #include "DllVersionDetector.h"
+#include "Log.h"
 #include "PatchEngine.h"
 #include "ProfileFactory.h"
 #include "MemoryRelocator.h"
@@ -302,12 +303,22 @@ void initValues()
     g_moduleState->windowRect.height = Screen::height_ - 1;
 }
 
+// The game closes without a message when its display can't be set up.
+static bool dxFailed(const HRESULT result, const char* const call)
+{
+    if (SUCCEEDED(result))
+        return false;
+
+    Log::Write("display: %s failed, error 0x%08lX", call, static_cast<unsigned long>(result));
+    return true;
+}
+
 // 0x10001050
 bool initDxInstance(const HWND hwnd, const bool fullscreen)
 {
     restoreDxInstance();
 
-    if (FAILED(DirectDrawCreate(NULL, &g_moduleState->directX.instance, NULL)))
+    if (dxFailed(DirectDrawCreate(NULL, &g_moduleState->directX.instance, NULL), "DirectDrawCreate"))
     {
         return false;
     }
@@ -316,8 +327,8 @@ bool initDxInstance(const HWND hwnd, const bool fullscreen)
     g_borderless = fullscreen && GameIni::Read("Game", "Borderless") != "0";
     g_scaling = readScaling();
 
-    if (FAILED(g_moduleState->directX.instance->SetCooperativeLevel(hwnd,
-        fullscreen && !g_borderless ? (DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) : DDSCL_NORMAL)))
+    if (dxFailed(g_moduleState->directX.instance->SetCooperativeLevel(hwnd,
+        fullscreen && !g_borderless ? (DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) : DDSCL_NORMAL), "SetCooperativeLevel"))
     {
         return false;
     }
@@ -571,7 +582,7 @@ bool initWindowDxSurface(S32 width, S32 height)
             }
         }
 
-        if (FAILED(g_moduleState->directX.instance->SetDisplayMode(width, height, Graphics::kBitsPerPixel16)))
+        if (dxFailed(g_moduleState->directX.instance->SetDisplayMode(width, height, Graphics::kBitsPerPixel16), "SetDisplayMode"))
         {
             char buf[100];
             std::snprintf(buf, sizeof(buf), "Display mode %dx%dx%d is not supported by system. Terminating.", width, height, Graphics::kBitsPerPixel16);
@@ -580,6 +591,8 @@ bool initWindowDxSurface(S32 width, S32 height)
         }
 
         SetWindowPos(g_moduleState->hwnd, NULL, 0, 0, width, height, SWP_NOZORDER | SWP_NOMOVE);
+
+        Log::Write("display: exclusive fullscreen, %dx%d", width, height);
     }
     else if (g_borderless)
     {
@@ -594,6 +607,9 @@ bool initWindowDxSurface(S32 width, S32 height)
         SetWindowLongA(g_moduleState->hwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
         SetWindowPos(g_moduleState->hwnd, HWND_TOP, area.left, area.top,
                      area.right - area.left, area.bottom - area.top, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+
+        Log::Write("display: borderless, %dx%d on a %ldx%ld screen", width, height,
+                   area.right - area.left, area.bottom - area.top);
 
         subclassBorderlessWindow(g_moduleState->hwnd);
     }
@@ -618,6 +634,8 @@ bool initWindowDxSurface(S32 width, S32 height)
         SetWindowPos(g_moduleState->hwnd, NULL,
                      (sw - framedWidth) / 2, (sh - framedHeight) / 2,
                      framedWidth, framedHeight, SWP_SHOWWINDOW);
+
+        Log::Write("display: window, %dx%d", width, height);
     }
 
     DDSURFACEDESC desc;
@@ -628,7 +646,7 @@ bool initWindowDxSurface(S32 width, S32 height)
     desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
 
     LPDIRECTDRAWSURFACE primary = NULL;
-    if (FAILED(g_moduleState->directX.instance->CreateSurface(&desc, &primary, NULL)))
+    if (dxFailed(g_moduleState->directX.instance->CreateSurface(&desc, &primary, NULL), "CreateSurface of the screen"))
     {
         return false;
     }
@@ -638,7 +656,7 @@ bool initWindowDxSurface(S32 width, S32 height)
     else
         g_primarySurface = primary;
 
-    if (FAILED(primary->GetSurfaceDesc(&desc)))
+    if (dxFailed(primary->GetSurfaceDesc(&desc), "GetSurfaceDesc"))
     {
         return false;
     }
@@ -654,20 +672,20 @@ bool initWindowDxSurface(S32 width, S32 height)
     {
         LPDIRECTDRAWCLIPPER clipper = NULL;
 
-        if (FAILED(g_moduleState->directX.instance->CreateClipper(0, &clipper, NULL)))
+        if (dxFailed(g_moduleState->directX.instance->CreateClipper(0, &clipper, NULL), "CreateClipper"))
         {
             dxRelease(g_primarySurface);
             return false;
         }
 
-        if (FAILED(clipper->SetHWnd(0, g_moduleState->hwnd)))
+        if (dxFailed(clipper->SetHWnd(0, g_moduleState->hwnd), "SetHWnd"))
         {
             dxRelease(clipper);
             dxRelease(g_primarySurface);
             return false;
         }
 
-        if (FAILED(g_primarySurface->SetClipper(clipper)))
+        if (dxFailed(g_primarySurface->SetClipper(clipper), "SetClipper"))
         {
             dxRelease(clipper);
             dxRelease(g_primarySurface);
@@ -692,7 +710,7 @@ bool initWindowDxSurface(S32 width, S32 height)
         offscreen.ddpfPixelFormat.dwGBitMask    = kWindowedGreenMask;
         offscreen.ddpfPixelFormat.dwBBitMask    = kWindowedBlueMask;
 
-        if (FAILED(g_moduleState->directX.instance->CreateSurface(&offscreen, &g_windowedSurface, NULL)))
+        if (dxFailed(g_moduleState->directX.instance->CreateSurface(&offscreen, &g_windowedSurface, NULL), "CreateSurface of the picture"))
         {
             dxRelease(g_primarySurface);
             return false;

@@ -2,6 +2,7 @@
 #include "ViewPacing.h"
 
 #include "GameIni.h"
+#include "Log.h"
 
 #include <algorithm>
 
@@ -228,15 +229,6 @@ static bool WriteJump(U8* const site, const void* const stub)
     return true;
 }
 
-static void Trace(const char* const message)
-{
-#ifdef _DEBUG
-    OutputDebugStringA(message);
-#else
-    (void)message;
-#endif
-}
-
 namespace ViewPacing
 {
     bool Install(GameGlobals& globals, const GameVersion version)
@@ -244,11 +236,17 @@ namespace ViewPacing
         // Opt-in: on any display faster than 60 Hz it slows scrolling down to the
         // speed the game was made for, which players may have tuned around.
         if (GameIni::Read("Game", "ScrollPacing") != "1")
+        {
+            Log::Write("scroll pacing: off, ScrollPacing=1 is not in the ini");
             return false;
+        }
 
         const PacingLayout* layout = PacingLayoutFor(version);
         if (layout == nullptr)
+        {
+            Log::Write("scroll pacing: off, not available for this game version");
             return false;
+        }
 
         U8* const scrollHandlerCall = globals.getPtr<U8>(layout->scrollHandlerCall);
         U8* const scrollHandler     = globals.getPtr<U8>(layout->scrollHandler);
@@ -257,7 +255,7 @@ namespace ViewPacing
 
         if (!IsCallTo(scrollHandlerCall, scrollHandler) || !IsCallTo(scrollStepCall, addScrollTarget))
         {
-            Trace("[MultiCAD] view pacing: the scroll calls do not match\n");
+            Log::Write("scroll pacing: off, the game code does not match");
             return false;
         }
 

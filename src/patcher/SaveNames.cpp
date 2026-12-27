@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "SaveNames.h"
 
+#include "Log.h"
+
 #include <algorithm>
 #include <cstring>
 #include <cwchar>
@@ -296,7 +298,10 @@ namespace SaveNames
     {
         const NameReaderLayout* const layout = ReaderLayoutFor(version);
         if (layout == nullptr)
+        {
+            Log::Write("save name check: off, not available for this game version");
             return false;
+        }
 
         // mov edx, [esp+1C4h]; lea ecx, [esp+2Ch]
         static constexpr U8 kExpectedSs2[]{ 0x8B, 0x94, 0x24, 0xC4, 0x01, 0x00, 0x00, 0x8D, 0x4C, 0x24, 0x2C };
@@ -307,9 +312,7 @@ namespace SaveNames
         if (std::memcmp(site, kExpectedSs2, sizeof(kExpectedSs2)) != 0
             && std::memcmp(site, kExpectedSs1, sizeof(kExpectedSs1)) != 0)
         {
-#ifdef _DEBUG
-            OutputDebugStringA("[MultiCAD] save names: the code does not match\n");
-#endif
+            Log::Write("save name check: off, the game code does not match");
             return false;
         }
 

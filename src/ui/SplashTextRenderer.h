@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include "SplashConfig.h"
+#include "Log.h"
 
 class SplashTextRenderer
 {
@@ -81,6 +82,7 @@ public:
         }
         __except (EXCEPTION_EXECUTE_HANDLER)
         {
+            Log::Write("splash: exception while setting the color");
             MessageBoxA(NULL, "EXCEPTION in setColorFn()", "FATAL", MB_OK);
         }
         __try
@@ -89,6 +91,7 @@ public:
         }
         __except (EXCEPTION_EXECUTE_HANDLER)
         {
+            Log::Write("splash: exception while drawing the text");
             MessageBoxA(NULL, "EXCEPTION in drawTextFn()", "FATAL", MB_OK);
         }
     }

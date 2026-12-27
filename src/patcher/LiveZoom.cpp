@@ -4,6 +4,7 @@
 #include "cad.h"
 #include "GameDllHooks.h"
 #include "GameIni.h"
+#include "Log.h"
 #include "ScreenConfig.h"
 #include "UIFilter.h"
 #include "ZoomScaler.h"
@@ -1069,19 +1070,23 @@ bool LiveZoom::Install(GameGlobals& globals, const GameVersion version)
 
     const ZoomLayout* const layout = layoutFor(version);
     if (layout == nullptr)
+    {
+        Log::Write("zoom: off, not available for this game version");
         return false;
+    }
 
     const Settings settings = readSettings();
     if (settings.minLevel == 0 && settings.maxLevel == 0)
+    {
+        Log::Write("zoom: off in the ini");
         return false;
+    }
 
     const Game game = resolveGame(globals, *layout);
     const std::vector<CodePatch> patches = codePatches(globals, *layout, game);
     if (!std::all_of(patches.begin(), patches.end(), matches))
     {
-#ifdef _DEBUG
-        OutputDebugStringA("[MultiCAD] live zoom: the game code does not match\n");
-#endif
+        Log::Write("zoom: off, the game code does not match");
         return false;
     }
 

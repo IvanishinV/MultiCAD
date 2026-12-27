@@ -1,12 +1,50 @@
 #include "pch.h"
 #include "DllVersionDetector.h"
 #include "GameIni.h"
+#include "Log.h"
 
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <wincrypt.h>
 #include <cwctype>
 #include <queue>
+
+// For the log.
+static const char* VersionName(const GameVersion version)
+{
+    switch (version)
+    {
+    case GameVersion::SS_V1_0:            return "Sudden Strike 1.0";
+    case GameVersion::SS_V1_2:            return "Sudden Strike 1.2";
+    case GameVersion::SS_GOLD_RU:         return "Sudden Strike Gold, ru";
+    case GameVersion::SS_GOLD_EN:         return "Sudden Strike Gold, en";
+    case GameVersion::SS_GOLD_DE:         return "Sudden Strike Gold, de";
+    case GameVersion::SS_GOLD_FR:         return "Sudden Strike Gold, fr";
+    case GameVersion::SS_HD_V1_1_RU:      return "Sudden Strike HD 1.1, ru";
+    case GameVersion::SS_HD_V1_1_EN:      return "Sudden Strike HD 1.1, en";
+    case GameVersion::SS_GOLD_HD_1_2_RU:  return "Sudden Strike Gold HD 1.2, ru";
+    case GameVersion::SS_GOLD_HD_1_2_INT: return "Sudden Strike Gold HD 1.2, en, de or fr";
+    case GameVersion::SS_2:               return "Sudden Strike 2 2.2";
+    case GameVersion::SS_RW_V2_3:         return "Resource War 2.3";
+    case GameVersion::SS_RW_V2_4:         return "Resource War 2.4";
+    case GameVersion::HS_2:               return "Hidden Stroke 2";
+    case GameVersion::FMRM_2_1_5_3:       return "FMRM 2.1.5.3";
+    case GameVersion::SS_BLACK_GOLD:      return "Black Gold";
+    case GameVersion::SS_EUROPE_2015:     return "Europe 2015";
+    case GameVersion::SS_BLACK_SEA:       return "Black Sea";
+    default:                              return "not recognised";
+    }
+}
+
+static void LogDetected(const std::wstring& path, const GameVersion version, const std::array<uint8_t, 32>& hash)
+{
+    char hex[2 * 32 + 1]{};
+    for (size_t i = 0; i < hash.size(); ++i)
+        std::snprintf(hex + 2 * i, 3, "%02X", hash[i]);
+
+    Log::Write("version of %s: %s, code hash %s", Log::Utf8(path).c_str(), VersionName(version), hex);
+}
 
 DllVersionDetector& DllVersionDetector::GetInstance()
 {
@@ -27,6 +65,7 @@ void DllVersionDetector::DetectDllVersion(const DllType type, const std::wstring
     {
         state.status = DetectionStatus::NotCalculated;
         state.info.version = GameVersion::UNKNOWN;
+        Log::Write("version of %s: the file could not be read", Log::Utf8(modulePath).c_str());
         return;
     }
 
@@ -36,12 +75,14 @@ void DllVersionDetector::DetectDllVersion(const DllType type, const std::wstring
         {
             state.status = DetectionStatus::Supported;
             state.info.version = kv.version;
+            LogDetected(modulePath, kv.version, hash);
             return;
         }
     }
 
     state.status = DetectionStatus::UnsupportedHash;
     state.info.version = GameVersion::UNKNOWN;
+    LogDetected(modulePath, GameVersion::UNKNOWN, hash);
 }
 
 DetectionStatus DllVersionDetector::GetDetectionStatus(const DllType type) const

@@ -5,6 +5,7 @@
 #include "MemoryRelocator.h"
 #include "CodePatcher.h"
 #include "GameGlobals.h"
+#include "Log.h"
 #include "util.h"
 
 #include <algorithm>
@@ -419,16 +420,10 @@ bool IsPackedModule(uintptr_t base)
             || (memcmp(sec[i].Name, ".\0\0\0\0\0\0\0", 8) == 0 && i == 0)
             || (memcmp(sec[i].Name, "\0\0\0\0\0\0\0\0", 8) == 0 && i == 0))
         {
-#ifdef _DEBUG
-            OutputDebugStringA("The DLL is packed.\n");
-#endif
             return true;
         }
     }
 
-#ifdef _DEBUG
-    OutputDebugStringA("The DLL is not packed.\n");
-#endif
     return false;
 }
 
@@ -532,10 +527,6 @@ void DllMonitor::Shutdown()
 
 void DllMonitor::HandleLoad(const std::wstring& matched, uintptr_t base, size_t size, const std::wstring& fullPath)
 {
-#ifdef _DEBUG
-    OutputDebugStringW(std::format(L"HandleLoad for {}\n", fullPath).c_str());
-#endif
-
     {
         std::lock_guard lk(m_statesMutex);
         auto it = m_states.find(matched);
@@ -565,6 +556,9 @@ void DllMonitor::HandleLoad(const std::wstring& matched, uintptr_t base, size_t 
     st.size = size;
     st.fullPath = fullPath;
 
+    Log::Write("loaded %s at 0x%08lX%s", Log::Utf8(fullPath).c_str(),
+               static_cast<unsigned long>(base), st.packed ? ", packed" : "");
+
     bool shouldTrack{ false };
     if (!st.packed)
     {
@@ -587,9 +581,6 @@ void DllMonitor::HandleLoad(const std::wstring& matched, uintptr_t base, size_t 
             // Nothing downstream runs for this module - no unpack callback, so no
             // installer and none of its error paths. Report it here or the failure
             // is silent.
-#ifdef _DEBUG
-            OutputDebugStringA("Couldn't hook the packed dll entry point.\n");
-#endif
             ShowErrorAsync("MultiCAD couldn't hook the packed dll entry point and doesn't try to patch it. The game will NOT work correctly. \nTo add support, contact the author of the mod.");
         }
     }
@@ -603,10 +594,6 @@ void DllMonitor::HandleLoad(const std::wstring& matched, uintptr_t base, size_t 
 
 void DllMonitor::HandleUnload(const std::wstring& matched)
 {
-#ifdef _DEBUG
-    OutputDebugStringW(std::format(L"HandleUnload for {}\n", matched).c_str());
-#endif
-
     TargetState* state = nullptr;
     {
         std::lock_guard lk(m_statesMutex);
@@ -626,6 +613,8 @@ void DllMonitor::HandleUnload(const std::wstring& matched)
     }
 
     const uintptr_t base = state->base;
+
+    Log::Write("unloaded %s", Log::Utf8(state->fullPath).c_str());
 
     if (target.onUnloaded)
         target.onUnloaded(*state);

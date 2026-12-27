@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MatchStatsReader.h"
 
+#include "Log.h"
 #include "OutcomeHook.h"
 #include "StatsReporter.h"
 
@@ -201,14 +202,7 @@ namespace Stats
         }
 
         if (match.reporterNetId < 0)
-        {
-#ifdef _DEBUG
-            OutputDebugStringA(("[MultiCAD] reporter unresolved, session local index "
-                                + std::to_string(localIndex) + "\n").c_str());
-#else
-            (void)localIndex;
-#endif
-        }
+            Log::Write("match report: this player was not found, session index %d", localIndex);
 
         out = std::move(match);
 

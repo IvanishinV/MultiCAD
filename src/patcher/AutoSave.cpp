@@ -2,6 +2,7 @@
 #include "AutoSave.h"
 
 #include "GameIni.h"
+#include "Log.h"
 #include "MapFile.h"
 #include "SaveNames.h"
 
@@ -696,15 +697,6 @@ static bool WriteBranch(U8* const site, const U8 opcode, const void* const stub)
     return true;
 }
 
-static void Trace(const char* const message)
-{
-#ifdef _DEBUG
-    OutputDebugStringA(message);
-#else
-    (void)message;
-#endif
-}
-
 static U32 ImmediateAt(const U8* const code)
 {
     return *reinterpret_cast<const U32*>(code);
@@ -718,7 +710,10 @@ static bool InstallDropSave(GameGlobals& globals, const GameVersion version)
 
     const DropSaveLayout* layout = DropSaveLayoutFor(version);
     if (layout == nullptr)
+    {
+        Log::Write("save when a player drops: off, not available for this game version");
         return false;
+    }
 
     U8* const  removeCall   = globals.getPtr<U8>(layout->removeCall);
     U8* const  removePlayer = globals.getPtr<U8>(layout->removePlayer);
@@ -738,7 +733,7 @@ static bool InstallDropSave(GameGlobals& globals, const GameVersion version)
         || seedRandom[kStateInSeedRandom - 1] != 0xA3
         || ImmediateAt(seedRandom + kStateInSeedRandom) != reinterpret_cast<uintptr_t>(randomState))
     {
-        Trace("[MultiCAD] save on drop: the patched code does not match\n");
+        Log::Write("save when a player drops: off, the game code does not match");
         return false;
     }
 
@@ -762,7 +757,10 @@ namespace AutoSave
 
         const AutoSaveLayout* layout = AutoSaveLayoutFor(version);
         if (layout == nullptr)
+        {
+            Log::Write("autosave: off, not available for this game version");
             return false;
+        }
 
         U8* const   turnCall     = globals.getPtr<U8>(layout->turnCall);
         U8* const   turnCallee   = globals.getPtr<U8>(layout->turnCallee);
@@ -780,7 +778,7 @@ namespace AutoSave
             || turnCall[5] != 0xFF || turnCall[6] != 0x15
             || !IsCallTo(saveMenuCall, queueSave))
         {
-            Trace("[MultiCAD] autosave: the patched code does not match\n");
+            Log::Write("autosave: off, the game code does not match");
             return false;
         }
 
@@ -809,8 +807,16 @@ namespace AutoSave
         g_matchName     = MatchNameFrom(gameFile);
         g_saveDir       = ReadSaveDir();
 
-        InstallDropSave(globals, version);
+        const bool dropSaves = InstallDropSave(globals, version);
 
-        return WriteBranch(turnCall, kJump, reinterpret_cast<const void*>(&TurnStub));
+        if (!WriteBranch(turnCall, kJump, reinterpret_cast<const void*>(&TurnStub)))
+            return false;
+
+        if (intervalMs == 0)
+            Log::Write("autosave: off in the ini, still deletes old autosaves");
+        else
+            Log::Write("autosave: on%s", dropSaves ? ", also when a player drops" : "");
+
+        return true;
     }
 }

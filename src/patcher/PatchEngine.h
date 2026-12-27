@@ -5,11 +5,9 @@
 #include "ProfileBase.h"
 #include "LdrNotification.h"
 #include "GameDllHooks.h"
+#include "Log.h"
 
 #include <memory>
-#ifdef _DEBUG
-#include <format>
-#endif
 
 struct PatchSession
 {
@@ -82,9 +80,7 @@ public:
         // 1) Relocations first (so hooks see final addresses)
         if (!relocator_->apply(mod, profile.relocations(), outSession.reloc))
         {
-#ifdef _DEBUG
-            OutputDebugStringA("Couldn't patch relocations.\n");
-#endif
+            Log::Write("patches: the buffers could not be moved");
             return false;
         }
 
@@ -93,16 +89,12 @@ public:
         // 2) Hooks
         if (!injector_->apply(mod, profile.hooks(), profile.patches()))
         {
-#ifdef _DEBUG
-            OutputDebugStringA("Couldn't patch hooks.\n");
-#endif
+            Log::Write("patches: the hooks could not be written");
             relocator_->revert(outSession.reloc);
             return false;
         }
 
-#ifdef _DEBUG
-        OutputDebugStringA("Applied PatchEngine.\n");
-#endif
+        Log::Write("patches: applied");
 
         outSession.active = true;
         return true;

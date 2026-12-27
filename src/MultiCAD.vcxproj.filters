@@ -60,6 +60,9 @@
     <ClInclude Include="core\GameIni.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
+    <ClInclude Include="core\Log.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
     <ClInclude Include="core\ModInfo.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
@@ -201,6 +204,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="core\GameIni.cpp">
+      <Filter>Source Files\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Log.cpp">
       <Filter>Source Files\Core</Filter>
     </ClCompile>
     <ClCompile Include="core\ScreenConfig.cpp">

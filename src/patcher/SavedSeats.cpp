@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "SavedSeats.h"
 
+#include "Log.h"
+
 #include <climits>
 #include <cstdint>
 #include <cstdio>
@@ -457,7 +459,10 @@ namespace SavedSeats
     {
         const SavedSeatsLayout* const layout = SavedSeatsLayoutFor(version);
         if (layout == nullptr)
+        {
+            Log::Write("seats from a save: off, not available for this game version");
             return false;
+        }
 
         U8* const joinCall = globals.getPtr<U8>(layout->joinCall);
         U8* const join     = globals.getPtr<U8>(layout->join);
@@ -475,9 +480,7 @@ namespace SavedSeats
             || g_savedGame == nullptr || g_slots == nullptr || g_seatMask == nullptr
             || g_names == nullptr || g_colours == nullptr || g_savedGameFile == nullptr)
         {
-#ifdef _DEBUG
-            OutputDebugStringA("[MultiCAD] saved seats: the patched code does not match\n");
-#endif
+            Log::Write("seats from a save: off, the menu code does not match");
             return false;
         }
 

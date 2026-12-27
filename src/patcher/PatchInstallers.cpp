@@ -16,6 +16,14 @@
 #include "SavedSeats.h"
 #include "RouterSearch.h"
 #include "LeavePause.h"
+#include "Log.h"
+
+// An installer that returns false has logged why.
+static void LogInstalled(const char* const feature, const bool installed)
+{
+    if (installed)
+        Log::Write("%s: on", feature);
+}
 
 bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
@@ -95,15 +103,15 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
     // None of the addresses these need lie in a relocated gap, so the module base
     // is the whole of the mapping.
     GameGlobals globals(module.base);
-    Stats::InstallOutcomeHook(globals, version);
-    ViewPacing::Install(globals, version);
-    AutoSave::Install(globals, version);
-    LoadingNames::Install(globals, version);
-    SaveMessage::Install(globals, version);
-    SaveNames::Install(globals, version);
+    LogInstalled("match outcomes", Stats::InstallOutcomeHook(globals, version));
+    LogInstalled("scroll pacing", ViewPacing::Install(globals, version));
+    AutoSave::Install(globals, version);    // logs its own state, which depends on the ini
+    LogInstalled("loading screen names", LoadingNames::Install(globals, version));
+    LogInstalled("save message fix", SaveMessage::Install(globals, version));
+    LogInstalled("save name check", SaveNames::Install(globals, version));
 
     globals.addReloc(state.patchSession.reloc.gaps);
-    LiveZoom::Install(globals, version);
+    LogInstalled("zoom", LiveZoom::Install(globals, version));
 
     return true;
 }
@@ -184,7 +192,7 @@ bool InstallMenuPatches(TargetState& state, uintptr_t base, size_t size, const s
     }
 
     GameGlobals globals(module.base);
-    SavedSeats::Install(globals, version);
+    LogInstalled("seats from a save", SavedSeats::Install(globals, version));
 
     return true;
 }
@@ -287,7 +295,9 @@ std::vector<TargetInfo> CreatePatchTargets()
         tcpIpTarget.namePart = L"dpwsockx";
         tcpIpTarget.onLoaded = [](TargetState&, const uintptr_t base, size_t, const std::wstring&)
         {
-            return RouterSearch::Install(base);
+            const bool installed = RouterSearch::Install(base);
+            LogInstalled("shorter router search", installed);
+            return installed;
         };
         tcpIpTarget.onUnloaded = [](const TargetState& state) { RouterSearch::Uninstall(state.base); };
         targets.push_back(std::move(tcpIpTarget));
@@ -299,7 +309,9 @@ std::vector<TargetInfo> CreatePatchTargets()
         directPlayTarget.namePart = L"dplayx";
         directPlayTarget.onLoaded = [](TargetState&, const uintptr_t base, size_t, const std::wstring&)
         {
-            return LeavePause::Install(base);
+            const bool installed = LeavePause::Install(base);
+            LogInstalled("shorter pause when leaving", installed);
+            return installed;
         };
         targets.push_back(std::move(directPlayTarget));
     }

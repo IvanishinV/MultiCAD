@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "OutcomeHook.h"
 
+#include "Log.h"
 #include "StatsReporter.h"
 
 #include <cstdarg>
@@ -370,10 +371,7 @@ namespace Stats
         const OutcomeLayout* layout = OutcomeLayoutFor(version);
         if (layout == nullptr)
         {
-#ifdef _DEBUG
-            OutputDebugStringA(("[MultiCAD] outcome hook: no addresses for version "
-                                 + std::to_string(static_cast<int>(version)) + "\n").c_str());
-#endif
+            Log::Write("match outcomes: off, not available for this game version");
             return false;
         }
 
@@ -389,9 +387,7 @@ namespace Stats
                 got += byte;
             }
 
-#ifdef _DEBUG
-            OutputDebugStringA(("[MultiCAD] outcome hook: signature mismatch, got " + got + "\n").c_str());
-#endif
+            Log::Write("match outcomes: off, the game code does not match, got %s", got.c_str());
             return false;
         }
 
@@ -405,9 +401,7 @@ namespace Stats
 
         if (!WriteJump(poster, reinterpret_cast<const void*>(&PostMessageDetour)))
         {
-#ifdef _DEBUG
-            OutputDebugStringA("[MultiCAD] outcome hook: could not write the jump\n");
-#endif
+            Log::Write("match outcomes: off, the hook could not be written");
             return false;
         }
 

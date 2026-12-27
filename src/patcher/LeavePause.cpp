@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "LeavePause.h"
+#include "Log.h"
 #include "types.h"
 
 #include <algorithm>
@@ -29,7 +30,10 @@ namespace LeavePause
         U8* const pause = std::search(begin, end, std::begin(kClosePause), std::end(kClosePause));
         if (pause == end
             || std::search(pause + 1, end, std::begin(kClosePause), std::end(kClosePause)) != end)
+        {
+            Log::Write("shorter pause when leaving: off, the pause was not found or is already short");
             return false;
+        }
 
         DWORD oldProtect{};
         if (!VirtualProtect(pause + 1, sizeof(kShortPauseMs), PAGE_EXECUTE_READWRITE, &oldProtect))
