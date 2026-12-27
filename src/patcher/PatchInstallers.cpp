@@ -16,6 +16,7 @@
 #include "SavedSeats.h"
 #include "RouterSearch.h"
 #include "LeavePause.h"
+#include "CrashDump.h"
 #include "Log.h"
 
 // An installer that returns false has logged why.
@@ -27,6 +28,8 @@ static void LogInstalled(const char* const feature, const bool installed)
 
 bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
+    CrashDump::Rearm();
+
     std::thread([] { AudioHelper::EnsureMaxVolume(); }).detach();
 
     DllVersionDetector& detector = DllVersionDetector::GetInstance();
@@ -134,6 +137,8 @@ bool UninstallGamePatches(TargetState& state)
 
 bool InstallMenuPatches(TargetState& state, uintptr_t base, size_t size, const std::wstring& path)
 {
+    CrashDump::Rearm();
+
     std::thread([] { AudioHelper::EnsureMaxVolume(); }).detach();
 
     DllVersionDetector& detector = DllVersionDetector::GetInstance();

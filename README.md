@@ -11,6 +11,7 @@ fixes bugs of the original games.
 - Shorter waits when opening, joining and leaving a multiplayer game
 - Mouse wheel zooms the map in and out
 - Alt + Y hides the in-game UI
+- Saves a report when the game crashes, to attach to an issue
 - Optional match results and lobby notices sent to a server of your choice
 
 ## Installation
@@ -127,6 +128,18 @@ folder can't be written to.
 
 Attach it when you [report a problem](../../issues). It shows the path of your game folder and
 the server addresses from the ini, without anything after a `?`.
+
+### Crash reports
+
+When the game crashes, MultiCAD saves a report to `multicad_crashes` next to the ini: a `.txt`
+with the place of the crash and the newest log lines, and a `.dmp` for a debugger. It needs no
+setting, and the 5 newest reports are kept. If the game's folder can't be written to, look for
+`multicad_crashes` in your Temp folder.
+
+Attach both files when you [report the problem](../../issues). MultiCAD sends them nowhere. The
+`.dmp` holds part of the game's memory, so it can contain player names and chat messages.
+
+A game that hangs leaves no report, and some crashes end the game before one can be written.
 
 ### For mod authors
 

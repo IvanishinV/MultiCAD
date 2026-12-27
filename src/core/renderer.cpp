@@ -3,6 +3,7 @@
 #include "renderer.h"
 #include "ResolutionVerifier.h"
 
+#include "CrashDump.h"
 #include "DllVersionDetector.h"
 #include "Log.h"
 #include "PatchEngine.h"
@@ -337,6 +338,7 @@ bool initDxInstance(const HWND hwnd, const bool fullscreen)
 
     g_moduleState->isFullScreen = fullscreen;
     g_moduleState->hwnd = hwnd;
+    CrashDump::SetMessageVisible(!isExclusiveFullScreen());
 
     // A window must leave room for its frame, so the target depends on this.
     Screen::SetWindowed(!fullscreen);

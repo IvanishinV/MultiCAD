@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "types.h"
+#include "CrashDump.h"
 #include "Log.h"
 #include "ResolutionVerifier.h"
 #include "DllMonitor.h"
@@ -43,6 +44,7 @@ bool APIENTRY DllMain(HMODULE hModule, DWORD fwdReason, LPVOID lpvReserved)
     case DLL_PROCESS_ATTACH:
     {
         Log::Open();
+        CrashDump::Install();
         DeclareDpiAwareness();
 
         for (auto& target : CreatePatchTargets())
@@ -56,6 +58,7 @@ bool APIENTRY DllMain(HMODULE hModule, DWORD fwdReason, LPVOID lpvReserved)
     case DLL_PROCESS_DETACH:
     {
         monitor.Shutdown();
+        CrashDump::Uninstall();
         Log::Close();
 
         break;

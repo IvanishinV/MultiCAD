@@ -57,6 +57,9 @@
     <ClInclude Include="core\cad.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
+    <ClInclude Include="core\CrashDump.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
     <ClInclude Include="core\GameIni.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
@@ -202,6 +205,9 @@
   <ItemGroup>
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="core\CrashDump.cpp">
+      <Filter>Source Files\Core</Filter>
     </ClCompile>
     <ClCompile Include="core\GameIni.cpp">
       <Filter>Source Files\Core</Filter>

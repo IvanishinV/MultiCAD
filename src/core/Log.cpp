@@ -5,6 +5,7 @@
 #include "version.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdarg>
 #include <cstdio>
 #include <string>
@@ -12,9 +13,19 @@
 namespace
 {
     constexpr size_t kLineBytes    = 1024;
+    constexpr size_t kRecentBytes  = 32 * 1024;     // a few hundred lines; a power of two, see Remember
     constexpr DWORD  kMaxFileBytes = 1024 * 1024;
 
-    HANDLE g_file{ INVALID_HANDLE_VALUE };
+    HANDLE              g_file{ INVALID_HANDLE_VALUE };
+    char                g_recent[kRecentBytes];
+    std::atomic<size_t> g_remembered{ 0 };          // bytes ever written; may wrap
+
+    void Remember(const char* const text, const size_t length)
+    {
+        const size_t start = g_remembered.fetch_add(length);
+        for (size_t i = 0; i < length; ++i)
+            g_recent[(start + i) % kRecentBytes] = text[i];
+    }
 
     // Only these: the ini also holds the game's own entries and the install id.
     constexpr const char* kSettings[] = {
@@ -151,6 +162,8 @@ namespace Log
         line[length++] = '\n';
         line[length]   = '\0';
 
+        Remember(line, length);
+
         if (g_file != INVALID_HANDLE_VALUE)
         {
             DWORD written = 0;
@@ -162,6 +175,36 @@ namespace Log
         std::snprintf(message, sizeof(message), "[MultiCAD] %s", line);
         OutputDebugStringA(message);
 #endif
+    }
+
+    void WriteRecent(const HANDLE file)
+    {
+        const size_t end = g_remembered.load();
+
+        DWORD written = 0;
+        if (end <= kRecentBytes)
+        {
+            WriteFile(file, g_recent, static_cast<DWORD>(end), &written, nullptr);
+            return;
+        }
+
+        // The oldest line is partly overwritten: start after it.
+        size_t start = end - kRecentBytes;
+        while (start < end && g_recent[start % kRecentBytes] != '\n')
+            ++start;
+        ++start;
+
+        const size_t first = start % kRecentBytes;
+        const size_t last  = end % kRecentBytes;
+        if (first >= last)
+        {
+            WriteFile(file, g_recent + first, static_cast<DWORD>(kRecentBytes - first), &written, nullptr);
+            WriteFile(file, g_recent, static_cast<DWORD>(last), &written, nullptr);
+        }
+        else
+        {
+            WriteFile(file, g_recent + first, static_cast<DWORD>(last - first), &written, nullptr);
+        }
     }
 
     std::string Utf8(const std::string& ansi)
