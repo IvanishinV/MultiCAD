@@ -9,6 +9,7 @@ fixes bugs of the original games.
 - Restores full game volume if it was set to zero in the Windows audio mixer
 - Multiplayer autosave every 5 minutes and when a player loses connection
 - Shorter waits when opening, joining and leaving a multiplayer game
+- Mouse wheel zooms the map in and out
 - Alt + Y hides the in-game UI
 - Optional match results and lobby notices sent to a server of your choice
 
@@ -54,7 +55,7 @@ None are required. Add them to the `[Game]` section of the same ini and restart 
 | `ScrollPacing`    | `1` scrolls at the same speed on any display                         | `0`                |
 | `ZoomIn`          | How far the wheel zooms the map in, up to `4`; `1` turns it off      | `2`                |
 | `ZoomOut`         | How far the wheel zooms the map out, up to `4`; `1` turns it off     | `2`                |
-| `ZoomSteps`       | Wheel notches to double the zoom                                     | `4`                |
+| `ZoomSteps`       | Wheel notches to double the zoom, from `1` to `8`                    | `4`                |
 | `ZoomFilter`      | How the zoomed-in map is scaled: `sharp`, `smooth`                   | `sharp`            |
 | `AutoSaveMinutes` | Multiplayer autosave interval; `0` also turns off drop saves         | `5`                |
 | `StatsUrl`        | Server that receives match results                                   | none               |
