@@ -105,6 +105,10 @@ namespace Stats
     // a player.
     bool ReadMatch(GameGlobals& globals, const StatsLayout& layout, MatchStats& out);
 
+    // The game fills the slots of a match's players and never empties the others, so
+    // the results, and a report, also list players of an earlier match or mission.
+    void ClearRecords(GameGlobals& globals, const StatsLayout& layout);
+
     // The menu dll is unloaded for the whole match, so by report time its lobby
     // table has been reinitialised. This dll stays loaded and keeps the last
     // populated copy. Cheap enough to call on every screen change.

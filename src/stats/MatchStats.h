@@ -75,8 +75,8 @@ struct MatchStats
 
     std::string              map;
 
-    // 0 summer, 1 winter, 2 sea, 3 desert; -1 unread. From the map, so every
-    // client agrees.
+    // 0 summer, 1 winter, 2 sea, 3 desert, more in mods: the ini's Scheme<N+1>.
+    // -1 unread. From the map, so every client agrees.
     S32                      mapScheme{ -1 };
 
     // This client's view: each stops counting when it leaves, so a player who

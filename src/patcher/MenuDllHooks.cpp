@@ -387,8 +387,8 @@ static void TryReportMatch(GameGlobals& globals, const Stats::StatsLayout& layou
 
 // Stands in for the generic "hide" composite screens use, transcribed from the
 // original (0xD190 v2.2, 0xD390 RW2.4, 0x2080 Gold): base teardown, then fan
-// slot 2 to each child. The additions are the lobby snapshot, the match report
-// and the lobby notice's close.
+// slot 2 to each child. The additions are the lobby snapshot, the match report,
+// the clearing of the last match's records and the lobby notice's close.
 void MenuDllHooks::hideAndReport(void* self, const uintptr_t baseTeardownRva,
                                  const Stats::StatsLayout& stats,
                                  const Lobby::LobbyLayout& lobby)
@@ -412,6 +412,9 @@ void MenuDllHooks::hideAndReport(void* self, const uintptr_t baseTeardownRva,
         TryReportMatch(*g, stats);
 
     // The lobby's own hide calls this directly, on a start and on a cancel alike.
+    if (screen == lobby.vtableRva)
+        Stats::ClearRecords(*g, stats);
+
     Lobby::OnScreenHidden(*g, lobby, screen);
 
     // The original's own work: walk the child list and fan slot 2 to each child.

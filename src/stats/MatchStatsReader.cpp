@@ -5,6 +5,7 @@
 #include "StatsReporter.h"
 
 #include <algorithm>
+#include <cstring>
 #include <mutex>
 #include <utility>
 #include <vector>
@@ -69,15 +70,9 @@ namespace
     std::mutex              g_lobbyMutex;
     std::vector<LobbyEntry> g_lobby;
 
-    bool LobbyCaptured()
-    {
-        std::lock_guard<std::mutex> lock(g_lobbyMutex);
-        return !g_lobby.empty();
-    }
-
     // Leaves both unset rather than guessing when the player was not in the
     // captured lobby.
-    bool FindLobbyEntry(const std::string& name, LobbyEntry& found)
+    void FindLobbyEntry(const std::string& name, LobbyEntry& found)
     {
         std::lock_guard<std::mutex> lock(g_lobbyMutex);
 
@@ -88,10 +83,8 @@ namespace
 
             found = entry;
 
-            return true;
+            return;
         }
-
-        return false;
     }
 }
 
@@ -112,8 +105,6 @@ namespace Stats
         MatchStats match;
         S32 longestSeconds = 0;
         S32 localIndex     = -1;   // reported only if the sender cannot be named
-
-        const bool haveLobby = LobbyCaptured();
 
         for (size_t slot = 0; slot < layout.slotCount && match.players.size() < kMaxPlayers; ++slot)
         {
@@ -143,15 +134,9 @@ namespace Stats
             player.outcome   = OutcomeFor(player.netId, player.name);
             player.left      = LeftEarly(player.netId, player.name);
 
-            // The lobby lists humans and nothing else, so it decides who belongs
-            // here: AI and neutral factions hold record slots too, and on the
-            // host only, which made the two clients disagree. Without a snapshot
-            // everything is kept rather than dropping the match.
+            // Left unset for a player the snapshot missed.
             LobbyEntry entry;
-            if (!FindLobbyEntry(player.name, entry) && haveLobby)
-            {
-                continue;
-            }
+            FindLobbyEntry(player.name, entry);
 
             // Nation from the lobby, as lobby notices send it; the SS1 record's
             // own copy only stands in when no lobby was captured.
@@ -228,6 +213,16 @@ namespace Stats
         out = std::move(match);
 
         return true;
+    }
+
+    void ClearRecords(GameGlobals& globals, const StatsLayout& layout)
+    {
+        if (layout.sessionPtrRva == 0)
+            return;
+
+        auto* session = *globals.getPtr<U8*>(layout.sessionPtrRva);
+        if (session != nullptr)
+            std::memset(session + layout.sessionRecordsOffset, 0, layout.slotCount * layout.record.stride);
     }
 
     void CaptureLobby(GameGlobals& globals, const StatsLayout& layout)

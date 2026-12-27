@@ -36,7 +36,7 @@ namespace Stats
     // own player was never announced.
     S32 LocalPlayerNetId();
 
-    // 0..3, or -1 if never read. Sampled during the match, not at patch time:
+    // 0 and up, or -1 if never read. Sampled during the match, not at patch time:
     // the global is zero-initialised BSS and 0 is also a valid scheme (summer),
     // so an early read cannot be told apart from a real one.
     S32 MapScheme();

@@ -31,10 +31,10 @@ namespace
         // announced player against.
         uintptr_t localPlayerRva;
 
-        // Landscape scheme, from XCHNG\ToGame\map_info: SS2 clamps its sixth
-        // dword to 0..3, SS1 keeps the first unclamped. Zero-initialised BSS also
-        // reads as 0 (summer), so it only means anything once a map is loaded -
-        // hence sampling it from the hook rather than at patch time.
+        // Landscape scheme: the first dword of XCHNG\ToGame\map_info. SS2's sixth,
+        // clamped to 0..3, is the weather. Zero-initialised BSS also reads as 0
+        // (summer), so it only means anything once a map is loaded - hence
+        // sampling it from the hook rather than at patch time.
         uintptr_t mapSchemeRva;
 
         // ITXT_OBR, the tie announcement; won, lost and left follow it.
@@ -46,14 +46,14 @@ namespace
     constexpr OutcomeLayout kOutcomeRwV24
     {
         0x00046830, 0x0009F400, 0x00E04864, 0x008C2248,
-        0x010ADDA8, 0x010AE434, 0x001313A4, 46,
+        0x010ADDA8, 0x010AE434, 0x00131390, 46,
     };
 
     // Battle for Black Gold, read from an unpacked dump.
     constexpr OutcomeLayout kOutcomeBlackGold
     {
         0x00046820, 0x0009F3D0, 0x00E04A14, 0x008C23F8,
-        0x0109DF58, 0x0109E5E4, 0x00131554, 46,
+        0x0109DF58, 0x0109E5E4, 0x00131540, 46,
     };
 
     // Stock v2.2, Hidden Stroke 2 and FMRM 2.1.5.3. FMRM ships this ASPack-packed,
@@ -61,7 +61,7 @@ namespace
     constexpr OutcomeLayout kOutcomeSs2V22
     {
         0x00046D10, 0x000A2930, 0x00DD54F0, 0x00892FB0,
-        0x0106E9D0, 0x0106F05C, 0x0014238C, 46,
+        0x0106E9D0, 0x0106F05C, 0x00142378, 46,
     };
 
     // Sudden Strike Gold EN, and Gold HD v1.2.
@@ -320,7 +320,7 @@ namespace
             return;
 
         const S32 scheme = *g_mapScheme;
-        if (scheme < 0 || scheme > 3)
+        if (scheme < 0)
             return;
 
         std::lock_guard<std::mutex> lock(g_outcomeMutex);

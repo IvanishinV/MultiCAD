@@ -128,7 +128,7 @@ value. Read it together with section 7.
 | `date` | ISO-8601 UTC | `""` | **no** | when *this client* sent it |
 | `startedAt` | ISO-8601 UTC | `""` | **no** | match start on *this machine*, see 5 |
 | `map` | string | `""` | yes when set | map file name without `.smm`, UTF-8, ≤64 bytes |
-| `mapScheme` | int | `-1` | yes when set | `0` summer, `1` winter, `2` sea, `3` desert |
+| `mapScheme` | int | `-1` | yes when set | `0` summer, `1` winter, `2` sea, `3` desert; mods add more, see below |
 | `durationSeconds` | int | `0` | **no** | `0` means unread, not a zero-length match |
 | `reporter.netId` | int | `-1` | no - by design | which player sent this, see 8 |
 | `players[]` | array | — | **mostly** | 1-12 rows, unordered, see below |
@@ -158,12 +158,16 @@ free text set by whoever packaged the mod, and can differ between two installs o
 the same mod. Treat it as a label, and see the warning in 8 about fingerprinting
 on it.
 
-**`players[]` rows are not guaranteed to be human players.** The library drops
-rows absent from the lobby snapshot, but when no snapshot was captured it keeps
-every occupied record slot — which on the host can include AI and neutral
-factions. Such rows show `outcome: "unknown"` while real rows carry verdicts, and
-outside SS1 also `country: -1`; use that as the heuristic if you need one. This
-also means the *row set itself* can differ between host and client.
+**`mapScheme` is the map's landscape**, `Scheme<mapScheme + 1>` in the ini of an
+SS2 based game. A mod can replace the first four and add its own: in RWG 3.6 `6`
+is a second desert, and FMRM goes up to `28`. Read it together with `mod`.
+In SS2 based games, versions up to 1.1.1 sent the weather here instead (`0` clear,
+`1` fog, `2` rain, `3` snow), which is `0` on nearly every map.
+
+**`players[]` holds everyone who took a seat**, observers included. Versions up to
+1.1.1 could also send rows left over from an earlier match or single-player
+mission: a player listed twice, or `Enemy` and `Neutral` when the lobby snapshot
+was missed. Such rows show `outcome: "unknown"`, and differ between clients.
 
 **Timestamps** are always `YYYY-MM-DDTHH:MM:SS.mmmZ` — three-digit milliseconds,
 always `Z` — or `""`.
@@ -243,8 +247,9 @@ time.
 
 **Can legitimately differ:**
 
-- **The row set.** Host-only AI/neutral slots have been observed producing a
-  4-row report from the host and a 2-row report from the client of the same match.
+- **The row set**, from versions up to 1.1.1 only: rows left over from an earlier
+  match have been observed producing a 4-row report from the host and a 2-row
+  report from the client of the same match.
 - `country` — from a per-client lobby snapshot; `-1` when it was missed.
 - `team`, in SS1 only — from the same snapshot; `-1` when it was missed.
 - `map`, `mapScheme` — normally identical, but either can be empty on a client
