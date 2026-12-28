@@ -1858,20 +1858,16 @@ bool lockDxSurface()
     return false;
 }
 
-// `picture` in screen coordinates. False when it is 1:1 or Direct3D is unavailable:
-// the caller blits.
-static bool presentScaledSurface(const RECT& picture)
+// `picture` in screen coordinates. False when the caller has to blit: Direct3D is unavailable,
+// or not needed for a 1:1 picture. A window that showed the scaled menu keeps it for a 1:1
+// match, as the blits could stay hidden behind the menu's last frame.
+static bool presentThroughDirect3D(const RECT& picture)
 {
     const bool scaled = picture.right - picture.left != g_windowedSurfaceWidth
                      || picture.bottom - picture.top != g_windowedSurfaceHeight;
 
-    if (g_scaling == Scaling::Stretch || !scaled)
-    {
-        if (ScaledPresenter::IsActive())
-            ScaledPresenter::Release();
-
+    if ((g_scaling == Scaling::Stretch || !scaled) && !ScaledPresenter::HasPresentedInto(g_moduleState->hwnd))
         return false;
-    }
 
     DDSURFACEDESC desc;
     ZeroMemory(&desc, sizeof(DDSURFACEDESC));
@@ -1907,7 +1903,7 @@ static void presentWindowedSurface()
         destination = getBorderlessRect();
         updateBorderlessCursorClip(destination);
 
-        if (presentScaledSurface(destination))
+        if (presentThroughDirect3D(destination))
         {
             // It drew the bars as well: fill them again if the blit takes over.
             SetRectEmpty(&g_barsPicture);

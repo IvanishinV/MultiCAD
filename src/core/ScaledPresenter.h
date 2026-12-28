@@ -13,8 +13,8 @@ namespace ScaledPresenter
     bool Present(HWND hwnd, const void* pixels, S32 pitch, S32 width, S32 height, const RECT& picture,
                  Filter filter);
 
-    // Hands the window back to DirectDraw's blits.
     void Release();
 
-    bool IsActive();
+    // Still true after Release: DirectDraw's blits may never show in such a window again.
+    bool HasPresentedInto(HWND hwnd);
 }

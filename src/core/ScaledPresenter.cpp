@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "ScaledPresenter.h"
+#include "Log.h"
 
 #include <d3d11.h>
 #include <mutex>
@@ -49,14 +50,12 @@ namespace
     S32 g_textureHeight = 0;
 
     bool g_unavailable = false;   // until Release
+    HWND g_presentedInto = nullptr;   // kept by Release
 
     void releaseAll()
     {
         if (g_context)
-        {
             g_context->ClearState();
-            g_context->Flush();
-        }
 
         release(g_textureView);
         release(g_texture);
@@ -65,6 +64,11 @@ namespace
         release(g_vertexShader);
         release(g_target);
         release(g_swapChain);
+
+        // Destroys the swap chain now: a window can't have two in the flip model.
+        if (g_context)
+            g_context->Flush();
+
         release(g_context);
         release(g_device);
 
@@ -85,7 +89,8 @@ namespace
         desc.BufferCount = 1;
         desc.OutputWindow = hwnd;
         desc.Windowed = TRUE;
-        // The blit model, so DirectDraw can still blit 1:1 pictures into the window.
+        // Windows 11 can turn this into the flip model, which hides every later DirectDraw
+        // blit into the window: see HasPresentedInto.
         desc.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
 
         static const D3D_FEATURE_LEVEL levels[] =
@@ -206,6 +211,7 @@ namespace ScaledPresenter
         {
             releaseAll();
             g_unavailable = true;
+            Log::Write("display: Direct3D 11 is not available, DirectDraw shows the picture");
             return false;
         }
 
@@ -251,9 +257,11 @@ namespace ScaledPresenter
         {
             releaseAll();
             g_unavailable = true;
+            Log::Write("display: Direct3D 11 stopped working, DirectDraw shows the picture");
             return false;
         }
 
+        g_presentedInto = hwnd;
         return true;
     }
 
@@ -265,10 +273,10 @@ namespace ScaledPresenter
         g_unavailable = false;
     }
 
-    bool IsActive()
+    bool HasPresentedInto(const HWND hwnd)
     {
         std::lock_guard lock(g_mutex);
 
-        return g_swapChain != nullptr;
+        return hwnd == g_presentedInto;
     }
 }
