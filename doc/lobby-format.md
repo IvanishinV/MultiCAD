@@ -55,7 +55,7 @@ slots 3-11 are left out here.
   "reason": "",
   "lobbyId": "a7582db3-1340-448d-b829-bafb8487d35c",
   "seq": 0,
-  "libraryVersion": "MultiCAD 1.1.1",
+  "libraryVersion": "MultiCAD 1.2.0",
   "installId": "962ace95-3cda-4279-a86d-bf6374806b7b",
   "mod": "RWG3.6",
   "date": "2026-11-23T18:29:43.772Z",
@@ -94,7 +94,7 @@ All fields are always present, in every event.
 | `reason` | enum | `started` or `cancelled` on `closed`, `""` otherwise |
 | `lobbyId` | string | random UUID, new for every lobby. Group a lobby's notices by it |
 | `seq` | int | `0` on `created`, then rising per notice of the lobby. **It can skip values** (see 1). Ignore a notice whose `seq` is not above the last one seen |
-| `libraryVersion` | string | e.g. `"MultiCAD 1.1.1"` |
+| `libraryVersion` | string | e.g. `"MultiCAD 1.2.0"` |
 | `installId` | string | the same opaque id match reports carry - see report-format.md 4 |
 | `mod` | string | derived as in match reports - see report-format.md 3 |
 | `date` | ISO-8601 UTC | when this notice was made, by the host's clock |
