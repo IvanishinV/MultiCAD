@@ -21,12 +21,13 @@ the [README](../README.md#supported-games) come from the totals here.
 | A save name Windows can't use, such as CON, stopped the multiplayer match on every PC   |  x  |  x  |   x    |  x   |    x    |  x  |
 | A Russian save name stopped the match on PCs where Windows isn't Russian                |     |  x  |        |  x   |    x    |     |
 | The results of a multiplayer match also listed players from an earlier game             |  x  |  x  |   x    |  x   |    x    |  x  |
+| Crash when an ambient sound was missing, as in the first three American missions of SS2 |     |     |        |      |         |  x  |
 | Crash during the final credits after the campaign                                       |     |     |        |      |         |  x  |
 | Crash after pressing PrintScreen at resolutions wider than 1024                         |     |     |        |      |         |  x  |
 | The white frame that marks your view on the strategic map was drawn wrongly             |     |     |        |      |         |  x  |
 | Planes were drawn in the wrong place on the strategic map                               |     |     |        |      |         |  x  |
 | Players' names on the loading screen could have the same colour, such as teal and azure |     |     |        |      |         |  x  |
-| **Total**                                                                               | 10  | 11  |   9    |  15  |   14    | 13  |
+| **Total**                                                                               | 10  | 11  |   9    |  15  |   14    | 14  |
 
 Which column applies to a game:
 

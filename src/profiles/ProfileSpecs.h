@@ -990,6 +990,14 @@ const std::array patches_game_ss_2_v2_2
     // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
     // (now + deadline) / 2 lost the carry of the sum
     PatchSpec{0x7F985, {0xD8}},             // shr eax, 1 -> rcr eax, 1
+
+    // Fixes a crash when a mission uses an ambient sound missing from the game's sound bank, as the first three
+    // American missions of SS2 do. The loader counted the known sounds, then read only that many entries of the
+    // mission's list, so a missing sound among them left a record of its table unfilled. Now it reads the list
+    // until the table is full
+    PatchSpec{0x973F0, {0x6B}},             // mov edx, count; inc ebp -> imul edx, count, 17h
+    PatchSpec{0x973F6, {0x17}},             // 17h: the size of a table record
+    PatchSpec{0x973FE, {0xC2}},             // cmp ebp, edx -> cmp eax, edx     // eax: bytes filled
 };
 
 const std::array hooks_menu_ss_2_v2_2
@@ -1168,6 +1176,11 @@ const std::array patches_game_ss_rw_v2_4
     // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
     // (now + deadline) / 2 lost the carry of the sum
     PatchSpec{0x7D8C5, {0xD8}},             // shr eax, 1 -> rcr eax, 1
+
+    // Fixes a crash when an ambient sound is missing, as patches_game_ss_2_v2_2
+    PatchSpec{0x946E0, {0x6B}},             // mov edx, count; inc ebp -> imul edx, count, 17h
+    PatchSpec{0x946E6, {0x17}},             // 17h: the size of a table record
+    PatchSpec{0x946EE, {0xC2}},             // cmp ebp, edx -> cmp eax, edx     // eax: bytes filled
 };
 
 const std::array hooks_menu_ss_rw_v2_4
@@ -1324,6 +1337,11 @@ const std::array patches_game_black_gold
     // Fixes the game running too fast after 24.9 days of Windows uptime: the next tick time
     // (now + deadline) / 2 lost the carry of the sum
     PatchSpec{0x7D895, {0xD8}},             // shr eax, 1 -> rcr eax, 1
+
+    // Fixes a crash when an ambient sound is missing, as patches_game_ss_2_v2_2
+    PatchSpec{0x946B0, {0x6B}},             // mov edx, count; inc ebp -> imul edx, count, 17h
+    PatchSpec{0x946B6, {0x17}},             // 17h: the size of a table record
+    PatchSpec{0x946BE, {0xC2}},             // cmp ebp, edx -> cmp eax, edx     // eax: bytes filled
 };
 
 
