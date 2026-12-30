@@ -1,4 +1,9 @@
+![MultiCAD: any Sudden Strike, any resolution](.github/readme-banner.jpg)
+
 # MultiCAD
+
+By [Vladislav Ivanishin](https://github.com/IvanishinV) and [contributors](CONTACT.md) ·
+[Telegram](https://t.me/ss_hd_mod)
 
 A replacement graphics DLL for **Sudden Strike**, **Sudden Strike 2**, their add-ons and
 [mods](#supported-games). It runs the game at any resolution from 640x480 to 3840x2160 and
