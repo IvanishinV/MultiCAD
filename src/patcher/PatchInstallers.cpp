@@ -8,9 +8,7 @@
 #include "StatsReporter.h"
 #include "OutcomeHook.h"
 #include "AutoSave.h"
-#include "LoadingNames.h"
 #include "SaveMessage.h"
-#include "SaveNames.h"
 #include "LiveZoom.h"
 #include "SavedSeats.h"
 #include "RouterSearch.h"
@@ -106,9 +104,7 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
     // is the whole of the mapping.
     GameGlobals globals(module.base);
     AutoSave::Install(globals, version);    // logs its own state, which depends on the ini
-    LogInstalled("loading screen names", LoadingNames::Install(globals, version));
     LogInstalled("save message fix", SaveMessage::Install(globals, version));
-    LogInstalled("save name check", SaveNames::Install(globals, version));
 
     globals.addReloc(state.patchSession.reloc.gaps);
     LogInstalled("zoom", LiveZoom::Install(globals, version));
