@@ -156,6 +156,9 @@
     <ClInclude Include="patcher\LiveZoom.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
+    <ClInclude Include="patcher\ZoomLayouts.h">
+      <Filter>Header Files\Patcher</Filter>
+    </ClInclude>
     <ClInclude Include="patcher\LoadingNames.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>

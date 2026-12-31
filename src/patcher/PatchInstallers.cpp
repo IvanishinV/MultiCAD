@@ -97,10 +97,6 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
         return false;
     }
 
-    GameGlobals globals(module.base);
-    globals.addReloc(state.patchSession.reloc.gaps);
-    LogInstalled("zoom", LiveZoom::Install(globals, version));
-
     return true;
 }
 

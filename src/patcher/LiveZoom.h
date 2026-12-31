@@ -1,14 +1,14 @@
 #pragma once
 
-#include "GameGlobals.h"
-#include "types.h"
+#include "PatchTypes.h"
+
+struct ZoomLayout;
 
 // Mouse wheel zoom during a match. The game draws a smaller or larger map view into a layer
 // of its own, which is scaled to the screen under the interface, kept at its size.
 namespace LiveZoom
 {
-    // `globals` must resolve the relocated gaps. False for a version without a zoom layout.
-    bool Install(GameGlobals& globals, GameVersion version);
+    FeatureSpec Feature(const ZoomLayout& layout);
     void Uninstall();
 
     // From the game's message dispatch, on its thread. The zoom changes as the next frame starts.

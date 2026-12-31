@@ -2,6 +2,7 @@
 
 #include "ProfileBase.h"
 #include "AutoSave.h"
+#include "LiveZoom.h"
 #include "LoadingNames.h"
 #include "LoadingPause.h"
 #include "OutcomeHook.h"
@@ -9,6 +10,7 @@
 #include "SavedSeats.h"
 #include "SaveNames.h"
 #include "ViewPacing.h"
+#include "ZoomLayouts.h"
 
 #include <array>
 
@@ -31,6 +33,7 @@ const std::array features_game_ss
     SaveNames::Feature({
         0x5041B, 0x50443, 0x5068B, &SaveNames::SavedRegisters::esi, 0x154, 0x38, 0x48, false
     }),
+    LiveZoom::Feature(withHookAddresses<V>(kZoomSsV10)),
 };
 
 inline const std::array features_game_ss_cd_en
@@ -43,6 +46,7 @@ inline const std::array features_game_ss_cd_en
     AutoSave::DropFeature({ 0x5C071, 0x5B600, 0x86370, 0x59220, 0x295178 }),
     LoadingPause::Feature({ 0x90F50, 0x8D740, 0x3844D4 }),
     SaveNames::Feature({ 0x5E9F7, 0x5EA1F, 0x5ED26, &SaveNames::SavedRegisters::esi, 0x154, 0x38, 0x48, true }),
+    LiveZoom::Feature(kZoomSsV12),
 };
 
 // Gold EN, and Gold HD v1.2, which is Gold EN with its redraw grids moved.
@@ -57,6 +61,7 @@ const std::array features_game_ss_gold_en
     AutoSave::DropFeature({ 0x59CCA, 0x59290, 0x83640, 0x56F80, 0x295144 }),
     LoadingPause::Feature({ 0x8E350, 0x8ABE0, 0x384450 }),
     SaveNames::Feature({ 0x5C5CD, 0x5C5F5, 0x5C8FC, &SaveNames::SavedRegisters::esi, 0x154, 0x38, 0x48, true }),
+    LiveZoom::Feature(withHookAddresses<V>(kZoomGoldEn)),
 };
 
 inline const std::array features_game_ss_gold_de_ru
@@ -69,6 +74,7 @@ inline const std::array features_game_ss_gold_de_ru
     AutoSave::DropFeature({ 0x5C303, 0x5B8A0, 0x86410, 0x594C0, 0x295110 }),
     LoadingPause::Feature({ 0x911D0, 0x8D9D0, 0x384444 }),
     SaveNames::Feature({ 0x5EC29, 0x5EC51, 0x5EF58, &SaveNames::SavedRegisters::esi, 0x154, 0x38, 0x48, true }),
+    LiveZoom::Feature(kZoomGoldDe),
 };
 
 inline const std::array features_game_ss_gold_fr
@@ -83,6 +89,7 @@ inline const std::array features_game_ss_gold_fr
     SaveNames::Feature({
         0x5ED1C, 0x5ED47, 0x5F051, &SaveNames::SavedRegisters::esi, 0x254, 0x38, 0x148, true
     }),
+    LiveZoom::Feature(kZoomGoldFr),
 };
 
 // v2.2, Hidden Stroke 2, FMRM and Gulf War.
@@ -100,6 +107,7 @@ inline const std::array features_game_ss_2_v2_2
     SaveNames::Feature({
         0x84324, 0x84361, 0x843A3, &SaveNames::SavedRegisters::ebp, 0x1C8, 0x2C, 0xBC, false
     }),
+    LiveZoom::Feature(kZoomSs2),
 };
 
 inline const std::array features_game_ss_rw_v2_3
@@ -116,6 +124,7 @@ inline const std::array features_game_ss_rw_v2_3
     SaveNames::Feature({
         0x817A4, 0x817E1, 0x81823, &SaveNames::SavedRegisters::ebp, 0x1C8, 0x2C, 0xBC, false
     }),
+    LiveZoom::Feature(kZoomRwV23),
 };
 
 // v2.4, RWG, Black Sea and Europe 2015.
@@ -133,6 +142,7 @@ inline const std::array features_game_ss_rw_v2_4
     SaveNames::Feature({
         0x817A4, 0x817E1, 0x81823, &SaveNames::SavedRegisters::ebp, 0x1C8, 0x2C, 0xBC, false
     }),
+    LiveZoom::Feature(kZoomRwV24),
 };
 
 // Read from an unpacked dump.
@@ -150,6 +160,7 @@ inline const std::array features_game_black_gold
     SaveNames::Feature({
         0x81774, 0x817B1, 0x817F3, &SaveNames::SavedRegisters::ebp, 0x1C8, 0x2C, 0xBC, false
     }),
+    LiveZoom::Feature(kZoomBlackGold),
 };
 
 // Sudden Strike 1.0 and HD v1.1.

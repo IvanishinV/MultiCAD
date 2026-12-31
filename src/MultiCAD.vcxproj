@@ -122,6 +122,7 @@
     <ClInclude Include="patcher\ViewPacing.h" />
     <ClInclude Include="patcher\AutoSave.h" />
     <ClInclude Include="patcher\LiveZoom.h" />
+    <ClInclude Include="patcher\ZoomLayouts.h" />
     <ClInclude Include="patcher\LoadingNames.h" />
     <ClInclude Include="patcher\LoadingPause.h" />
     <ClInclude Include="patcher\SaveMessage.h" />
