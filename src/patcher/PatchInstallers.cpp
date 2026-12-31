@@ -7,7 +7,6 @@
 #include "MapFile.h"
 #include "StatsReporter.h"
 #include "OutcomeHook.h"
-#include "AutoSave.h"
 #include "LiveZoom.h"
 #include "RouterSearch.h"
 #include "LeavePause.h"
@@ -98,11 +97,7 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
         return false;
     }
 
-    // None of the addresses these need lie in a relocated gap, so the module base
-    // is the whole of the mapping.
     GameGlobals globals(module.base);
-    AutoSave::Install(globals, version);    // logs its own state, which depends on the ini
-
     globals.addReloc(state.patchSession.reloc.gaps);
     LogInstalled("zoom", LiveZoom::Install(globals, version));
 
