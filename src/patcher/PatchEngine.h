@@ -2,6 +2,7 @@
 
 #include "MemoryRelocator.h"
 #include "CodePatcher.h"
+#include "CodeEdit.h"
 #include "ProfileBase.h"
 #include "LdrNotification.h"
 #include "GameDllHooks.h"
@@ -95,6 +96,17 @@ public:
         }
 
         Log::Write("patches: applied");
+
+        // 3) Features, each on its own
+        GameGlobals globals(mod.base);
+        globals.addReloc(outSession.reloc.gaps);
+
+        for (const FeatureSpec& feature : profile.features())
+        {
+            CodeEdit code(mod, globals);
+            const char* const state = feature.install(code);
+            Log::Write("%s: %s", feature.name, state);
+        }
 
         outSession.active = true;
         return true;

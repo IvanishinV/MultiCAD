@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <vector>
 #include <string>
 
@@ -66,6 +67,18 @@ struct RelocateGapSpec
     uintptr_t   startOffset;    // offset from the mobule base
     uintptr_t   endOffset;      // offset from the module base, not included
     size_t      newSize;
+};
+
+class CodeEdit;
+
+// A fix or an addition the game can do without. It is checked against the game's code, left out
+// on its own where that differs, and has its line in the log.
+struct FeatureSpec
+{
+    const char* name;
+
+    // Returns what to log: "on", or "off, " and why.
+    std::function<const char*(CodeEdit& code)> install;
 };
 
 enum class DllType

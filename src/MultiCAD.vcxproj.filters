@@ -45,6 +45,9 @@
     <ClInclude Include="profiles\ProfileSpecs.h">
       <Filter>Header Files\Profiles</Filter>
     </ClInclude>
+    <ClInclude Include="profiles\FeatureSpecs.h">
+      <Filter>Header Files\Profiles</Filter>
+    </ClInclude>
     <ClInclude Include="core\util.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
@@ -127,6 +130,9 @@
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
     <ClInclude Include="patcher\CodePatcher.h">
+      <Filter>Header Files\Patcher</Filter>
+    </ClInclude>
+    <ClInclude Include="patcher\CodeEdit.h">
       <Filter>Header Files\Patcher</Filter>
     </ClInclude>
     <ClInclude Include="patcher\DllHooksBase.h">

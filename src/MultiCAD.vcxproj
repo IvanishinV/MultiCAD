@@ -111,6 +111,7 @@
     <ClInclude Include="core\util.h" />
     <ClInclude Include="core\version.h" />
     <ClInclude Include="patcher\CodePatcher.h" />
+    <ClInclude Include="patcher\CodeEdit.h" />
     <ClInclude Include="patcher\ImportHooks.h" />
     <ClInclude Include="patcher\DllHooksBase.h" />
     <ClInclude Include="patcher\DllMonitor.h" />
@@ -138,6 +139,7 @@
     <ClInclude Include="profiles\ProfileFactory.h" />
     <ClInclude Include="profiles\Profiles.h" />
     <ClInclude Include="profiles\ProfileSpecs.h" />
+    <ClInclude Include="profiles\FeatureSpecs.h" />
     <ClInclude Include="stats\MapFile.h" />
     <ClInclude Include="stats\MatchStats.h" />
     <ClInclude Include="stats\OutcomeHook.h" />

@@ -10,7 +10,6 @@
 #include "ViewPacing.h"
 #include "AutoSave.h"
 #include "LoadingNames.h"
-#include "LoadingPause.h"
 #include "SaveMessage.h"
 #include "SaveNames.h"
 #include "LiveZoom.h"
@@ -111,7 +110,6 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
     LogInstalled("scroll pacing", ViewPacing::Install(globals, version));
     AutoSave::Install(globals, version);    // logs its own state, which depends on the ini
     LogInstalled("loading screen names", LoadingNames::Install(globals, version));
-    LogInstalled("start without a pause", LoadingPause::Install(globals, version));
     LogInstalled("save message fix", SaveMessage::Install(globals, version));
     LogInstalled("save name check", SaveNames::Install(globals, version));
 

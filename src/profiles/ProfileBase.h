@@ -3,6 +3,7 @@
 #include "types.h"
 #include "PatchTypes.h"
 
+#include <array>
 #include <span>
 
 class IPatchSpecSet
@@ -12,6 +13,7 @@ public:
     virtual std::span<const RelocateGapSpec> relocations() const = 0;
     virtual std::span<const HookSpec> hooks() const = 0;
     virtual std::span<const PatchSpec> patches() const = 0;
+    virtual std::span<const FeatureSpec> features() const = 0;
 };
 
 constexpr bool check_relocations(auto const& reloc)
@@ -26,7 +28,7 @@ constexpr bool check_relocations(auto const& reloc)
     return true;
 }
 
-template<auto& Relocs, auto& Hooks, auto& Patches>
+template<auto& Relocs, auto& Hooks, auto& Patches, auto& Features>
 class PatchSpecSet final : public IPatchSpecSet
 {
 public:
@@ -35,6 +37,7 @@ public:
     std::span<const RelocateGapSpec> relocations() const override { return Relocs; }
     std::span<const HookSpec> hooks() const override { return Hooks; }
     std::span<const PatchSpec> patches() const override { return Patches; }
+    std::span<const FeatureSpec> features() const override { return Features; }
 };
 
 class IGameVersionProfile
@@ -51,8 +54,8 @@ public:
 };
 
 template<GameVersion Ver,
-    auto& GameRelocs, auto& GameHooks, auto& GamePatches,
-    auto& MenuRelocs, auto& MenuHooks, auto& MenuPatches>
+    auto& GameRelocs, auto& GameHooks, auto& GamePatches, auto& GameFeatures,
+    auto& MenuRelocs, auto& MenuHooks, auto& MenuPatches, auto& MenuFeatures>
 class GameVersionProfile final : public IGameVersionProfile
 {
 public:
@@ -61,8 +64,8 @@ public:
     const IPatchSpecSet& game() const { return m_game; }
     const IPatchSpecSet& menu() const { return m_menu; }
 
-    using GameProfileT = PatchSpecSet<GameRelocs, GameHooks, GamePatches>;
-    using MenuProfileT = PatchSpecSet<MenuRelocs, MenuHooks, MenuPatches>;
+    using GameProfileT = PatchSpecSet<GameRelocs, GameHooks, GamePatches, GameFeatures>;
+    using MenuProfileT = PatchSpecSet<MenuRelocs, MenuHooks, MenuPatches, MenuFeatures>;
 
     bool isUnknown() const
     {
