@@ -172,10 +172,9 @@ was missed. Such rows show `outcome: "unknown"`, and differ between clients.
 **Timestamps** are always `YYYY-MM-DDTHH:MM:SS.mmmZ` — three-digit milliseconds,
 always `Z` — or `""`.
 
-**Lengths.** `map` and `installId` are cut at 64 UTF-8 bytes (`map` on a character
-boundary, so it stays valid UTF-8). `name` comes from a 32-byte game field and can
-reach ~64 bytes once converted. `mod`, `date` and `startedAt` are cut at 64 bytes
-*before* conversion, so their UTF-8 form can exceed 64. Size columns generously.
+**Lengths.** Every string is cut at 64 UTF-8 bytes, on a character boundary, so it
+stays valid UTF-8. `name` comes from a 32-byte game field. Versions up to 1.1.1 cut
+all but `map` and `installId` *before* conversion, so theirs can exceed 64.
 
 ## 4. `installId`
 
@@ -224,9 +223,11 @@ fingerprint, and keep a group open for late arrivals.
 
 `name` is different, in two ways that both matter.
 
-**Encoding.** Nicknames are read out of game memory and converted from the
-machine's **ANSI code page** to UTF-8. Two clients with different locales can
-produce different bytes for the same non-ASCII nickname.
+**Encoding.** Nicknames are read out of game memory. Every game but Sudden Strike 1.0
+and its HD 1.1 holds them in UTF-8, which is sent as it is. Any other bytes are
+converted from the machine's **ANSI code page**, so two clients with different
+locales can send the same non-ASCII nickname differently. Versions up to 1.1.1
+converted the UTF-8 ones too: `Вася` arrives from them as `Р’Р°СЃСЏ`.
 
 **Uniqueness.** Nothing stops two players choosing the same nickname, and it
 happens. Their rows stay distinct and their `outcome` is still resolved correctly,

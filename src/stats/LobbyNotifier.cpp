@@ -2,6 +2,7 @@
 #include "LobbyNotifier.h"
 
 #include "GameIni.h"
+#include "Log.h"
 #include "StatsReporter.h"
 #include "version.h"
 
@@ -60,7 +61,7 @@ namespace
     {
         bool        taken{ false };
         bool        closed{ false };
-        std::string name;               // ANSI
+        std::string name;               // as the game holds it
         S32         country{ -1 };      // -1 unchosen, 10 observer
         S32         team{ -1 };         // -1 unchosen
         bool        ready{ false };
@@ -146,7 +147,7 @@ namespace
     // spelling without the extension, which is what the match report sends.
     std::string ReadMapName(GameGlobals& globals, const Lobby::LobbyLayout& layout, const bool savedGame)
     {
-        std::string file = ReadText(globals.getPtr<const char>(layout.hostMapRva), kHostMapCap);
+        std::wstring file = Stats::WideText(ReadText(globals.getPtr<const char>(layout.hostMapRva), kHostMapCap));
         if (file.empty())
             return {};
 
@@ -154,10 +155,10 @@ namespace
         // game folder. A save lives elsewhere and keeps the menu's spelling.
         if (!savedGame)
         {
-            const std::string path = GameIni::Read("Game", layout.mapDirKey) + file;
+            const std::wstring path = Stats::WideText(GameIni::Read("Game", layout.mapDirKey)) + file;
 
-            WIN32_FIND_DATAA found{};
-            const HANDLE search = FindFirstFileA(path.c_str(), &found);
+            WIN32_FIND_DATAW found{};
+            const HANDLE search = FindFirstFileW(path.c_str(), &found);
             if (search != INVALID_HANDLE_VALUE)
             {
                 FindClose(search);
@@ -165,11 +166,11 @@ namespace
             }
         }
 
-        const size_t dot = file.rfind('.');
-        if (dot != std::string::npos && dot > 0)
+        const size_t dot = file.rfind(L'.');
+        if (dot != std::wstring::npos && dot > 0)
             file.resize(dot);
 
-        return Stats::AnsiToUtf8(file);
+        return Log::Utf8(file);
     }
 
     const char* ConnectionName(const S32 kind)
@@ -270,8 +271,8 @@ namespace
         std::string id;
         std::string installId;
         std::string createdAt;
-        std::string mod;                  // ANSI
-        std::string host;                 // ANSI
+        std::string mod;
+        std::string host;                 // as the game holds it
         std::string map;                  // UTF-8
         bool        savedGame{ false };
         const char* connection{ "unknown" };
@@ -324,10 +325,10 @@ namespace
         json += ",\"seq\":" + std::to_string(lobby.seq);
         json += ",\"libraryVersion\":\"MultiCAD " MULTICAD_VERSION_STR "\"";
         json += ",\"installId\":" + Stats::JsonUtf8(lobby.installId, kMaxText);
-        json += ",\"mod\":" + Stats::JsonAnsi(lobby.mod, kMaxText);
+        json += ",\"mod\":" + Stats::JsonText(lobby.mod, kMaxText);
         json += ",\"date\":" + Stats::JsonUtf8(Stats::CurrentUtcTimestamp(), kMaxText);
         json += ",\"createdAt\":" + Stats::JsonUtf8(lobby.createdAt, kMaxText);
-        json += ",\"host\":" + Stats::JsonAnsi(lobby.host, kMaxText);
+        json += ",\"host\":" + Stats::JsonText(lobby.host, kMaxText);
         json += ",\"map\":" + Stats::JsonUtf8(lobby.map, kMaxText);
         AppendBool(json, "savedGame", lobby.savedGame);
         json += ",\"connection\":\"";
@@ -357,7 +358,7 @@ namespace
             json += ",\"state\":\"";
             json += seat.taken ? "taken" : seat.closed ? "closed" : "open";
             json += "\"";
-            json += ",\"name\":" + Stats::JsonAnsi(seat.name, kMaxText);
+            json += ",\"name\":" + Stats::JsonText(seat.name, kMaxText);
             AppendInt(json, "country", seat.country);
             AppendInt(json, "team", seat.team);
             AppendBool(json, "observer", seat.country == kObserver);

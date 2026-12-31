@@ -47,39 +47,24 @@ namespace
         return Trim(GameIni::Read("Game", "StatsUrl"));
     }
 
-    std::wstring Widen(const std::string& text, UINT codePage)
+    std::wstring Widen(const std::string& text, UINT codePage, DWORD flags = 0)
     {
         if (text.empty())
             return {};
 
-        const int size = MultiByteToWideChar(codePage, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
+        const int size = MultiByteToWideChar(codePage, flags, text.data(), static_cast<int>(text.size()), nullptr, 0);
         if (size <= 0)
             return {};
 
         std::wstring wide(static_cast<size_t>(size), L'\0');
-        MultiByteToWideChar(codePage, 0, text.data(), static_cast<int>(text.size()), wide.data(), size);
+        MultiByteToWideChar(codePage, flags, text.data(), static_cast<int>(text.size()), wide.data(), size);
 
         return wide;
     }
 
-    // The game hands us text in the local ANSI code page - Cyrillic player names
-    // in the Russian builds - and JSON has to be UTF-8.
-    std::string ToUtf8(const std::string& ansi)
+    std::string ToUtf8(const std::string& text)
     {
-        const std::wstring wide = Widen(ansi, CP_ACP);
-        if (wide.empty())
-            return {};
-
-        const int size = WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()),
-                                             nullptr, 0, nullptr, nullptr);
-        if (size <= 0)
-            return {};
-
-        std::string utf8(static_cast<size_t>(size), '\0');
-        WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()),
-                            utf8.data(), size, nullptr, nullptr);
-
-        return utf8;
+        return Log::Utf8(Stats::WideText(text));
     }
 
     std::string JsonEscape(const std::string& utf8)
@@ -132,20 +117,16 @@ namespace
         return end;
     }
 
-    // For text that is already UTF-8 - the map comes straight out of a game file
-    // rather than out of memory in the local code page.
     std::string JsonStringUtf8(const std::string& utf8, size_t maxLength)
     {
         return "\"" + JsonEscape(utf8.substr(0, Utf8Boundary(utf8, maxLength))) + "\"";
     }
 
-    std::string JsonString(const std::string& raw, size_t maxLength)
+    // Converted before the cut, which could otherwise split a character and leave
+    // the whole text looking like the local code page.
+    std::string JsonString(const std::string& text, size_t maxLength)
     {
-        std::string text = raw;
-        if (text.size() > maxLength)
-            text.resize(maxLength);
-
-        return "\"" + JsonEscape(ToUtf8(text)) + "\"";
+        return JsonStringUtf8(ToUtf8(text), maxLength);
     }
 
     std::string BranchesToJson(const UnitCounts& c)
@@ -533,7 +514,6 @@ namespace Stats
             g_mapName.clear();
         }
 
-        // A file name, so in the local code page; stored as UTF-8 for ToJson.
         std::string name = ToUtf8(MapFile::TakeLastOpened());
         if (name.empty())
         {
@@ -742,14 +722,15 @@ namespace Stats
         return Trim(GameIni::Read("Game", key));
     }
 
-    std::string AnsiToUtf8(const std::string& ansi)
+    std::wstring WideText(const std::string& text)
     {
-        return ToUtf8(ansi);
+        const std::wstring wide = Widen(text, CP_UTF8, MB_ERR_INVALID_CHARS);
+        return wide.empty() ? Widen(text, CP_ACP) : wide;
     }
 
-    std::string JsonAnsi(const std::string& ansi, size_t maxLength)
+    std::string JsonText(const std::string& text, size_t maxLength)
     {
-        return JsonString(ansi, maxLength);
+        return JsonString(text, maxLength);
     }
 
     std::string JsonUtf8(const std::string& utf8, size_t maxLength)

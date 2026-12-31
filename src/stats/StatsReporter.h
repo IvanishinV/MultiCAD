@@ -55,13 +55,13 @@ namespace Stats
     // [Game] `key`, trimmed - WinHttpCrackUrl rejects a trailing space.
     std::string ReadUrlSetting(const char* key);
 
-    // Text in the local ANSI code page, as the game keeps it, as UTF-8.
-    std::string AnsiToUtf8(const std::string& ansi);
+    // Text out of the game. The menus since 1.2 hold what a player types as UTF-8; 1.0
+    // holds it in the local code page, as file names are. Like the menus, this takes
+    // text as UTF-8 only if all of it is valid.
+    std::wstring WideText(const std::string& text);
 
-    // A quoted JSON string: `ansi` cut at `maxLength` bytes, then converted.
-    std::string JsonAnsi(const std::string& ansi, size_t maxLength);
-
-    // A quoted JSON string: `utf8` cut at `maxLength` bytes on a character boundary.
+    // Quoted JSON strings, cut at `maxLength` bytes of UTF-8 on a character boundary.
+    std::string JsonText(const std::string& text, size_t maxLength);
     std::string JsonUtf8(const std::string& utf8, size_t maxLength);
 
     // A random v4 UUID, empty if the system RNG fails.

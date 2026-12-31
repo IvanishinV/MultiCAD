@@ -138,7 +138,7 @@ Inside `slots[i]`:
 | `neverResetTimeCounter`, `alwaysResetTimeCounter` | set in the ini only |
 | `cryptSave` | "Crypt save games" |
 
-Text is converted from the host's ANSI code page to UTF-8. Seats come from the
+Names are read as in match reports - see report-format.md 6. Seats come from the
 host's own tables, which hold a change the moment the host accepts it; what the
 players see on screen can lag by a moment.
 

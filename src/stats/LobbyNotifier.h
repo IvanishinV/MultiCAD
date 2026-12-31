@@ -37,7 +37,7 @@ namespace Lobby
         uintptr_t inputRva{ 0 };
 
         uintptr_t hostFlagRva{ 0 };       // dword, 1 from session create to disconnect
-        uintptr_t localNameRva{ 0 };      // the profile name, ANSI
+        uintptr_t localNameRva{ 0 };      // the profile name
         uintptr_t hostMapRva{ 0 };        // "NAME.smm", ".sms" for a save
         uintptr_t savedGameRva{ 0 };      // byte, hosting a save
         uintptr_t connectionRva{ 0 };     // dword: 0 TCP/IP, 1 IPX, 2 modem, 4 DirectPlay lobby
