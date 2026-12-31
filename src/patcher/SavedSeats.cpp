@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "SavedSeats.h"
 
-#include "Log.h"
+#include "CodeEdit.h"
 
 #include <climits>
 #include <cstdint>
@@ -11,148 +11,6 @@
 #include <new>
 #include <share.h>
 #include <string_view>
-
-// Data, and an operand in the code that names it, which vouches for it.
-struct DataRef
-{
-    uintptr_t operand;
-    uintptr_t address;
-};
-
-// One address set per menu dll build.
-struct SavedSeatsLayout
-{
-    // The host's packet dispatch: a call, or in Gold EN and FR a jump, to join.
-    uintptr_t joinCall;
-    uintptr_t join;             // cdecl; seats a player where their packet asks
-
-    DataRef savedGame;          // byte, hosting a save
-    DataRef slots;              // the lobby's: DPID at +0, 0 = free
-    DataRef seatMask;           // the save's: bit n = seat n may be taken again
-    DataRef names;              // the save's, by seat
-    DataRef colours;            // RGB, by lobby colour index
-    DataRef savedGameFile;      // where the menu unpacks the save when the host opens it
-
-    S32  forces;                // in a player's record in the save
-    bool joinTakesLength;
-};
-
-// Resource War v2.4, shared by RWG 3.6.
-static constexpr SavedSeatsLayout kSavedSeatsRwV24
-{
-    0x0002240E, 0x000218E0,
-    { 0x0002192D, 0x000A88F3 }, { 0x000219BD, 0x000B1600 },
-    { 0x00013F2A, 0x000A8743 }, { 0x00013F96, 0x000A876F },
-    { 0x00019DAA, 0x00097358 }, { 0x000272D9, 0x00099730 },
-    5, true,
-};
-
-// Resource War v2.3, shared by Battle for Black Gold.
-static constexpr SavedSeatsLayout kSavedSeatsRwV23
-{
-    0x000224DE, 0x000219B0,
-    { 0x000219FD, 0x000A8873 }, { 0x00021A8D, 0x000B1580 },
-    { 0x0001400A, 0x000A86C3 }, { 0x00014076, 0x000A86EF },
-    { 0x00019E7A, 0x00097358 }, { 0x000273A9, 0x00099730 },
-    5, true,
-};
-
-// Stock v2.2, Hidden Stroke 2, FMRM 2.1.5.3, Europe 2015 and Black Sea.
-static constexpr SavedSeatsLayout kSavedSeatsSs2V22
-{
-    0x00021C4E, 0x00021120,
-    { 0x0002116D, 0x000AA7D3 }, { 0x000211FD, 0x000B34E0 },
-    { 0x0001383A, 0x000AA623 }, { 0x000138A6, 0x000AA64F },
-    { 0x00019675, 0x00097358 }, { 0x000269F9, 0x000996E0 },
-    5, true,
-};
-
-// Sudden Strike Gold EN and DE, and Gold HD v1.2.
-static constexpr SavedSeatsLayout kSavedSeatsGoldEn
-{
-    0x0001BC48, 0x0001B270,
-    { 0x0001B2B7, 0x000487C5 }, { 0x0001B35F, 0x00047428 },
-    { 0x0001136C, 0x0004861D }, { 0x000113D8, 0x00048645 },
-    { 0x000141A4, 0x0003F3E4 }, { 0x0001868D, 0x0003FFB0 },
-    4, true,
-};
-
-static constexpr SavedSeatsLayout kSavedSeatsGoldFr
-{
-    0x0001BD98, 0x0001B3C0,
-    { 0x0001B407, 0x000487D5 }, { 0x0001B4AF, 0x00047438 },
-    { 0x000113EA, 0x0004862D }, { 0x00011456, 0x00048655 },
-    { 0x00014286, 0x0003F3E4 }, { 0x000187DD, 0x0003FFB0 },
-    4, true,
-};
-
-static constexpr SavedSeatsLayout kSavedSeatsGoldRu
-{
-    0x0001CA9E, 0x0001C060,
-    { 0x0001C0A7, 0x000467CD }, { 0x0001C13A, 0x00045430 },
-    { 0x00011B7A, 0x00046625 }, { 0x00011BE6, 0x0004664D },
-    { 0x00014AA5, 0x0003F410 }, { 0x0001940D, 0x0003FFD8 },
-    4, true,
-};
-
-static constexpr SavedSeatsLayout kSavedSeatsSsV12
-{
-    0x0001638E, 0x00015A20,
-    { 0x00015A5D, 0x0003E175 }, { 0x00015AFF, 0x0003CE10 },
-    { 0x0000BCD4, 0x0003DFE1 }, { 0x0000BD40, 0x0003DFF5 },
-    { 0x0000E932, 0x000373A0 }, { 0x00012E2D, 0x00037AAC },
-    4, true,
-};
-
-// Sudden Strike 1.0, and HD v1.1.
-static constexpr SavedSeatsLayout kSavedSeatsSsV10
-{
-    0x000150D8, 0x000147B0,
-    { 0x000147E4, 0x0003AA4D }, { 0x00014881, 0x000396E8 },
-    { 0x0000B224, 0x0003A8B9 }, { 0x0000B290, 0x0003A8CD },
-    { 0x0000DAFC, 0x00034390 }, { 0x00011C5D, 0x000349B8 },
-    4, false,
-};
-
-static const SavedSeatsLayout* SavedSeatsLayoutFor(const GameVersion version)
-{
-    switch (version)
-    {
-    case GameVersion::SS_RW_V2_4:
-        return &kSavedSeatsRwV24;
-
-    case GameVersion::SS_RW_V2_3:
-        return &kSavedSeatsRwV23;
-
-    case GameVersion::SS_2:
-    case GameVersion::HS_2:
-    case GameVersion::FMRM_2_1_5_3:
-    case GameVersion::SS_EUROPE_2015:
-        return &kSavedSeatsSs2V22;
-
-    case GameVersion::SS_GOLD_EN:
-    case GameVersion::SS_GOLD_HD_1_2_INT:
-    case GameVersion::SS_GOLD_HD_1_2_RU:
-        return &kSavedSeatsGoldEn;
-
-    case GameVersion::SS_GOLD_FR:
-        return &kSavedSeatsGoldFr;
-
-    case GameVersion::SS_GOLD_RU:
-        return &kSavedSeatsGoldRu;
-
-    case GameVersion::SS_V1_2:
-        return &kSavedSeatsSsV12;
-
-    case GameVersion::SS_V1_0:
-    case GameVersion::SS_HD_V1_1_RU:
-    case GameVersion::SS_HD_V1_1_EN:
-        return &kSavedSeatsSsV10;
-
-    default:
-        return nullptr;
-    }
-}
 
 static constexpr S32    kSeats          = 12;
 static constexpr size_t kSlotStride     = 0x20;
@@ -189,7 +47,8 @@ static constexpr S32    kColours        = 12;
 using JoinFn    = void(__cdecl)(U32 dpid, U8* packet, S32 length);
 using JoinV10Fn = void(__cdecl)(U32 dpid, U8* packet);
 
-static void*       g_join{ nullptr };
+static JoinFn*     g_join{ nullptr };
+static JoinV10Fn*  g_joinV10{ nullptr };
 static const U8*   g_savedGame{ nullptr };
 static const U32*  g_seatMask{ nullptr };
 static const char* g_names{ nullptr };
@@ -410,82 +269,33 @@ static void SeatReturningPlayer(const U32 dpid, U8* const packet, const S32 leng
 static void __cdecl OnJoin(const U32 dpid, U8* const packet, const S32 length)
 {
     SeatReturningPlayer(dpid, packet, length);
-    reinterpret_cast<JoinFn*>(g_join)(dpid, packet, length);
+    g_join(dpid, packet, length);
 }
 
 // v1.0 passes no length, and trusts the packet's own.
 static void __cdecl OnJoinV10(const U32 dpid, U8* const packet)
 {
     SeatReturningPlayer(dpid, packet, INT_MAX);
-    reinterpret_cast<JoinV10Fn*>(g_join)(dpid, packet);
+    g_joinV10(dpid, packet);
 }
 
-static bool IsBranchTo(const U8* const site, const void* const callee)
+FeatureSpec SavedSeats::Feature(const Layout& layout)
 {
-    return (site[0] == 0xE8 || site[0] == 0xE9)
-        && site + 5 + *reinterpret_cast<const int32_t*>(site + 1) == callee;
-}
-
-// Keeps the opcode, a call or a jump.
-static bool Redirect(U8* const site, const void* const callee)
-{
-    constexpr size_t kCallSize = 5;
-
-    DWORD oldProtect{};
-    if (!VirtualProtect(site, kCallSize, PAGE_EXECUTE_READWRITE, &oldProtect))
-        return false;
-
-    *reinterpret_cast<int32_t*>(site + 1) = static_cast<int32_t>(
-        reinterpret_cast<intptr_t>(callee) - reinterpret_cast<intptr_t>(site) - static_cast<intptr_t>(kCallSize));
-
-    VirtualProtect(site, kCallSize, oldProtect, &oldProtect);
-    FlushInstructionCache(GetCurrentProcess(), site, kCallSize);
-
-    return true;
-}
-
-// Null unless the code names the address.
-template <typename T>
-static T* Verified(GameGlobals& globals, const DataRef& ref)
-{
-    T* const data = globals.getPtr<T>(ref.address);
-    const U32 named = *globals.getPtr<const U32>(ref.operand);
-    return named == reinterpret_cast<uintptr_t>(data) ? data : nullptr;
-}
-
-namespace SavedSeats
-{
-    bool Install(GameGlobals& globals, const GameVersion version)
+    return { "seats from a save", [a = layout](CodeEdit& code)
     {
-        const SavedSeatsLayout* const layout = SavedSeatsLayoutFor(version);
-        if (layout == nullptr)
-        {
-            Log::Write("seats from a save: off, not available for this game version");
-            return false;
-        }
+        g_savedGame     = code.operand<const U8>(a.savedGame.operand, a.savedGame.address);
+        g_slots         = code.operand<const U8>(a.slots.operand, a.slots.address);
+        g_seatMask      = code.operand<const U32>(a.seatMask.operand, a.seatMask.address);
+        g_names         = code.operand<const char>(a.names.operand, a.names.address);
+        g_colours       = code.operand<const U8>(a.colours.operand, a.colours.address);
+        g_savedGameFile = code.operand<const char>(a.savedGameFile.operand, a.savedGameFile.address);
+        g_forces        = a.forces;
 
-        U8* const joinCall = globals.getPtr<U8>(layout->joinCall);
-        U8* const join     = globals.getPtr<U8>(layout->join);
+        if (a.joinTakesLength)
+            g_join = code.branch(a.joinCall, a.join, &OnJoin);
+        else
+            g_joinV10 = code.branch(a.joinCall, a.join, &OnJoinV10);
 
-        g_join          = join;
-        g_savedGame     = Verified<const U8>(globals, layout->savedGame);
-        g_slots         = Verified<const U8>(globals, layout->slots);
-        g_seatMask      = Verified<const U32>(globals, layout->seatMask);
-        g_names         = Verified<const char>(globals, layout->names);
-        g_colours       = Verified<const U8>(globals, layout->colours);
-        g_savedGameFile = Verified<const char>(globals, layout->savedGameFile);
-        g_forces        = layout->forces;
-
-        if (!IsBranchTo(joinCall, join)
-            || g_savedGame == nullptr || g_slots == nullptr || g_seatMask == nullptr
-            || g_names == nullptr || g_colours == nullptr || g_savedGameFile == nullptr)
-        {
-            Log::Write("seats from a save: off, the menu code does not match");
-            return false;
-        }
-
-        return Redirect(joinCall, layout->joinTakesLength
-            ? reinterpret_cast<const void*>(&OnJoin)
-            : reinterpret_cast<const void*>(&OnJoinV10));
-    }
+        return code.apply();
+    } };
 }

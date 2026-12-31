@@ -8,9 +8,7 @@
 #include "StatsReporter.h"
 #include "OutcomeHook.h"
 #include "AutoSave.h"
-#include "SaveMessage.h"
 #include "LiveZoom.h"
-#include "SavedSeats.h"
 #include "RouterSearch.h"
 #include "LeavePause.h"
 #include "CrashDump.h"
@@ -104,7 +102,6 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
     // is the whole of the mapping.
     GameGlobals globals(module.base);
     AutoSave::Install(globals, version);    // logs its own state, which depends on the ini
-    LogInstalled("save message fix", SaveMessage::Install(globals, version));
 
     globals.addReloc(state.patchSession.reloc.gaps);
     LogInstalled("zoom", LiveZoom::Install(globals, version));
@@ -188,9 +185,6 @@ bool InstallMenuPatches(TargetState& state, uintptr_t base, size_t size, const s
         ShowErrorAsync("Couldn't patch game dll due to some error. Contact the author.");
         return false;
     }
-
-    GameGlobals globals(module.base);
-    LogInstalled("seats from a save", SavedSeats::Install(globals, version));
 
     return true;
 }

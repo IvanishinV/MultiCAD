@@ -1,13 +1,19 @@
 #include "pch.h"
 #include "SaveMessage.h"
 
-#include "Log.h"
+#include "CodeEdit.h"
 
 #include <cstring>
 
-// `mov eax, [edx+0E0h]` in the save command's handler: message 56 of intrtext.dat. Nothing else
-// shows it, the results of a match are messages 33 to 36.
-constexpr uintptr_t kMessageLoad = 0x7623E;
+// The save command's handler posts message 56 of intrtext.dat. Nothing else shows it, the results
+// of a match are messages 33 to 36.
+constexpr uintptr_t kPostCall = 0x7624E;
+constexpr uintptr_t kPost = 0x30F50;
+
+// The text's own arguments are two dwords.
+using PostFn = void __cdecl(void* self, S32 a2, S32 a3, char* text, U32 arg1, U32 arg2);
+
+static PostFn* g_post{ nullptr };
 
 // cp1251, ~...~ are the game's own tags.
 static constexpr char kWrong[] =
@@ -17,59 +23,23 @@ static constexpr char kRight[] =
 static_assert(sizeof(kRight) <= sizeof(kWrong));
 
 // The text is the game's own copy, read from the archive when the match starts.
-static void __cdecl CorrectMessage(char* const text)
+static void CorrectMessage(char* const text)
 {
     if (std::strcmp(text, kWrong) == 0)
         std::memcpy(text, kRight, sizeof(kRight));
 }
 
-static __declspec(naked) void MessageStub()
+static void __cdecl PostSaved(void* const self, const S32 a2, const S32 a3, char* const text, const U32 arg1, const U32 arg2)
 {
-    __asm
-    {
-        mov     eax, [edx + 0xE0]
-        push    eax
-        push    eax
-        call    CorrectMessage
-        add     esp, 4
-        pop     eax
-        ret
-    }
+    CorrectMessage(text);
+    g_post(self, a2, a3, text, arg1, arg2);
 }
 
-namespace SaveMessage
+FeatureSpec SaveMessage::Feature()
 {
-    bool Install(GameGlobals& globals, const GameVersion version)
+    return { "save message fix", [](CodeEdit& code)
     {
-        if (version != GameVersion::SS_V1_0
-            && version != GameVersion::SS_HD_V1_1_RU
-            && version != GameVersion::SS_HD_V1_1_EN)
-        {
-            Log::Write("save message fix: off, not needed in this game version");
-            return false;
-        }
-
-        static constexpr U8 kExpected[]{ 0x8B, 0x82, 0xE0, 0x00, 0x00, 0x00 };
-
-        U8* const site = globals.getPtr<U8>(kMessageLoad);
-        if (std::memcmp(site, kExpected, sizeof(kExpected)) != 0)
-        {
-            Log::Write("save message fix: off, the game code does not match");
-            return false;
-        }
-
-        DWORD oldProtect{};
-        if (!VirtualProtect(site, sizeof(kExpected), PAGE_EXECUTE_READWRITE, &oldProtect))
-            return false;
-
-        site[0] = 0xE8;
-        *reinterpret_cast<int32_t*>(site + 1) = static_cast<int32_t>(
-            reinterpret_cast<intptr_t>(&MessageStub) - reinterpret_cast<intptr_t>(site) - 5);
-        site[5] = 0x90;
-
-        VirtualProtect(site, sizeof(kExpected), oldProtect, &oldProtect);
-        FlushInstructionCache(GetCurrentProcess(), site, sizeof(kExpected));
-
-        return true;
-    }
+        g_post = code.branch(kPostCall, kPost, &PostSaved);
+        return code.apply();
+    } };
 }

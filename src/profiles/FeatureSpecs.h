@@ -4,6 +4,8 @@
 #include "LoadingNames.h"
 #include "LoadingPause.h"
 #include "OutcomeHook.h"
+#include "SaveMessage.h"
+#include "SavedSeats.h"
 #include "SaveNames.h"
 #include "ViewPacing.h"
 
@@ -20,6 +22,7 @@ const std::array features_game_ss
     Stats::OutcomeFeature({ 0x30F50, 0x678C0, 0x282CBC, 0x1E8C98, 0x3706F0, 0x370990, 0xAF038, 33 }),
     ViewPacing::Feature({ 0x7260F, 0x5E830, 0x5E968, 0x63430 }),
     LoadingPause::Feature({ 0x80840, 0x7D180, 0x370EB8 }),
+    SaveMessage::Feature(),
     SaveNames::Feature({
         0x5041B, 0x50443, 0x5068B, &SaveNames::SavedRegisters::esi, 0x154, 0x38, 0x48, false
     }),
@@ -105,5 +108,98 @@ inline const std::array features_game_black_gold
     LoadingPause::Feature({ 0xC4CF0, 0xBD240, 0x109EC38 }),
     SaveNames::Feature({
         0x81774, 0x817B1, 0x817F3, &SaveNames::SavedRegisters::ebp, 0x1C8, 0x2C, 0xBC, false
+    }),
+};
+
+// Sudden Strike 1.0 and HD v1.1.
+inline const std::array features_menu_ss
+{
+    SavedSeats::Feature({
+        0x000150D8, 0x000147B0,
+        { 0x000147E4, 0x0003AA4D }, { 0x00014881, 0x000396E8 },
+        { 0x0000B224, 0x0003A8B9 }, { 0x0000B290, 0x0003A8CD },
+        { 0x0000DAFC, 0x00034390 }, { 0x00011C5D, 0x000349B8 },
+        4, false
+    }),
+};
+
+inline const std::array features_menu_ss_cd_en
+{
+    SavedSeats::Feature({
+        0x0001638E, 0x00015A20,
+        { 0x00015A5D, 0x0003E175 }, { 0x00015AFF, 0x0003CE10 },
+        { 0x0000BCD4, 0x0003DFE1 }, { 0x0000BD40, 0x0003DFF5 },
+        { 0x0000E932, 0x000373A0 }, { 0x00012E2D, 0x00037AAC },
+        4, true
+    }),
+};
+
+// Gold EN and DE, and Gold HD v1.2.
+inline const std::array features_menu_ss_gold_en
+{
+    SavedSeats::Feature({
+        0x0001BC48, 0x0001B270,
+        { 0x0001B2B7, 0x000487C5 }, { 0x0001B35F, 0x00047428 },
+        { 0x0001136C, 0x0004861D }, { 0x000113D8, 0x00048645 },
+        { 0x000141A4, 0x0003F3E4 }, { 0x0001868D, 0x0003FFB0 },
+        4, true
+    }),
+};
+
+inline const std::array features_menu_ss_gold_fr
+{
+    SavedSeats::Feature({
+        0x0001BD98, 0x0001B3C0,
+        { 0x0001B407, 0x000487D5 }, { 0x0001B4AF, 0x00047438 },
+        { 0x000113EA, 0x0004862D }, { 0x00011456, 0x00048655 },
+        { 0x00014286, 0x0003F3E4 }, { 0x000187DD, 0x0003FFB0 },
+        4, true
+    }),
+};
+
+inline const std::array features_menu_ss_gold_ru
+{
+    SavedSeats::Feature({
+        0x0001CA9E, 0x0001C060,
+        { 0x0001C0A7, 0x000467CD }, { 0x0001C13A, 0x00045430 },
+        { 0x00011B7A, 0x00046625 }, { 0x00011BE6, 0x0004664D },
+        { 0x00014AA5, 0x0003F410 }, { 0x0001940D, 0x0003FFD8 },
+        4, true
+    }),
+};
+
+// v2.2, Hidden Stroke 2, FMRM, Europe 2015 and Black Sea.
+inline const std::array features_menu_ss_2_v2_2
+{
+    SavedSeats::Feature({
+        0x00021C4E, 0x00021120,
+        { 0x0002116D, 0x000AA7D3 }, { 0x000211FD, 0x000B34E0 },
+        { 0x0001383A, 0x000AA623 }, { 0x000138A6, 0x000AA64F },
+        { 0x00019675, 0x00097358 }, { 0x000269F9, 0x000996E0 },
+        5, true
+    }),
+};
+
+// v2.3 and Black Gold.
+inline const std::array features_menu_ss_rw_v2_3
+{
+    SavedSeats::Feature({
+        0x000224DE, 0x000219B0,
+        { 0x000219FD, 0x000A8873 }, { 0x00021A8D, 0x000B1580 },
+        { 0x0001400A, 0x000A86C3 }, { 0x00014076, 0x000A86EF },
+        { 0x00019E7A, 0x00097358 }, { 0x000273A9, 0x00099730 },
+        5, true
+    }),
+};
+
+// v2.4 and RWG.
+inline const std::array features_menu_ss_rw_v2_4
+{
+    SavedSeats::Feature({
+        0x0002240E, 0x000218E0,
+        { 0x0002192D, 0x000A88F3 }, { 0x000219BD, 0x000B1600 },
+        { 0x00013F2A, 0x000A8743 }, { 0x00013F96, 0x000A876F },
+        { 0x00019DAA, 0x00097358 }, { 0x000272D9, 0x00099730 },
+        5, true
     }),
 };

@@ -25,7 +25,7 @@ using Profile_SS_v1_0 = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_ru,
     patches_menu_ss_v1_0,
-    features_empty
+    features_menu_ss
 >;
 
 using Profile_SS_v1_2 = GameVersionProfile<
@@ -37,7 +37,7 @@ using Profile_SS_v1_2 = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_cd_en,
     patches_menu_ss_v1_2,
-    features_empty
+    features_menu_ss_cd_en
 >;
 
 using Profile_SS_GOLD_EN = GameVersionProfile<
@@ -49,7 +49,7 @@ using Profile_SS_GOLD_EN = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_gold_en,
     patches_menu_ss_gold_en,
-    features_empty
+    features_menu_ss_gold_en
 >;
 
 using Profile_SS_GOLD_DE = GameVersionProfile<
@@ -61,7 +61,7 @@ using Profile_SS_GOLD_DE = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_gold_en,
     patches_menu_ss_gold_en,
-    features_empty
+    features_menu_ss_gold_en
 >;
 
 using Profile_SS_GOLD_FR = GameVersionProfile<
@@ -73,7 +73,7 @@ using Profile_SS_GOLD_FR = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_gold_fr,
     patches_menu_ss_gold_fr,
-    features_empty
+    features_menu_ss_gold_fr
 >;
 
 using Profile_SS_GOLD_RU = GameVersionProfile<
@@ -85,7 +85,7 @@ using Profile_SS_GOLD_RU = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_gold_ru,
     patches_menu_ss_gold_ru,
-    features_empty
+    features_menu_ss_gold_ru
 >;
 
 using Profile_SS_HD_v1_1_RU = GameVersionProfile<
@@ -97,7 +97,7 @@ using Profile_SS_HD_v1_1_RU = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_hd_v1_1_ru,
     patches_menu_ss_hd_v1_1,
-    features_empty
+    features_menu_ss
 >;
 
 using Profile_SS_HD_v1_1_EN = GameVersionProfile<
@@ -109,7 +109,7 @@ using Profile_SS_HD_v1_1_EN = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_hd_v1_1_en,
     patches_menu_ss_hd_v1_1,
-    features_empty
+    features_menu_ss
 >;
 
 using Profile_SS_GOLD_HD_v1_2_RU = GameVersionProfile<
@@ -121,7 +121,7 @@ using Profile_SS_GOLD_HD_v1_2_RU = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_gold_hd_v1_2,
     patches_menu_ss_gold_hd_v1_2,
-    features_empty
+    features_menu_ss_gold_en
 >;
 
 using Profile_SS_GOLD_HD_v1_2_INT = GameVersionProfile<
@@ -133,7 +133,7 @@ using Profile_SS_GOLD_HD_v1_2_INT = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_gold_hd_v1_2,
     patches_menu_ss_gold_hd_v1_2,
-    features_empty
+    features_menu_ss_gold_en
 >;
 
 using Profile_SS_2 = GameVersionProfile<
@@ -145,7 +145,7 @@ using Profile_SS_2 = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_2_v2_2,
     patches_menu_ss_2_v2_2,
-    features_empty
+    features_menu_ss_2_v2_2
 >;
 
 using Profile_HS_2 = GameVersionProfile<
@@ -157,7 +157,7 @@ using Profile_HS_2 = GameVersionProfile<
     relocs_empty,
     hooks_menu_hs,
     patches_menu_ss_2_v2_2,
-    features_empty
+    features_menu_ss_2_v2_2
 >;
 
 using Profile_FMRM_2_1_5_3 = GameVersionProfile<
@@ -169,7 +169,7 @@ using Profile_FMRM_2_1_5_3 = GameVersionProfile<
     relocs_empty,
     hooks_menu_fmrm,
     patches_menu_ss_2_v2_2,
-    features_empty
+    features_menu_ss_2_v2_2
 >;
 
 using Profile_SS_RW_v2_3 = GameVersionProfile<
@@ -181,7 +181,7 @@ using Profile_SS_RW_v2_3 = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_rw_v2_3,
     patches_menu_ss_rw_v2_3,
-    features_empty
+    features_menu_ss_rw_v2_3
 >;
 
 using Profile_SS_RW_v2_4 = GameVersionProfile<
@@ -193,7 +193,7 @@ using Profile_SS_RW_v2_4 = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_rw_v2_4,
     patches_menu_ss_rw_v2_4,
-    features_empty
+    features_menu_ss_rw_v2_4
 >;
 
 using Profile_SS_BLACK_GOLD = GameVersionProfile<
@@ -205,7 +205,7 @@ using Profile_SS_BLACK_GOLD = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_rw_v2_3,
     patches_menu_ss_rw_v2_3,
-    features_empty
+    features_menu_ss_rw_v2_3
 >;
 
 using Profile_SS_EUROPE_2015 = GameVersionProfile<
@@ -217,5 +217,5 @@ using Profile_SS_EUROPE_2015 = GameVersionProfile<
     relocs_empty,
     hooks_menu_ss_black_sea_europe_2015,
     patches_menu_ss_2_v2_2,
-    features_empty
+    features_menu_ss_2_v2_2
 >;
