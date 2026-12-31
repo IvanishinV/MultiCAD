@@ -9,11 +9,10 @@ A replacement graphics DLL for **Sudden Strike**, **Sudden Strike 2**, their add
 [mods](#supported-games). It runs the game at any resolution from 640x480 to 3840x2160 and
 fixes bugs of the original games.
 
-- Any resolution, fullscreen without changing the display mode, or in a window
-- Bug fixes for every supported version
+- Fullscreen without changing the display mode, or in a window
 - Restores full game volume if it was set to zero in the Windows audio mixer
 - Multiplayer autosave every 5 minutes and when a player loses connection
-- Shorter waits when starting a single player mission, and when opening, joining and leaving a multiplayer game
+- Shorter waits when starting a mission, and when opening, joining and leaving a multiplayer game
 - Mouse wheel zooms the map in and out
 - Alt + Y hides the in-game UI
 - Saves a report when the game crashes, to attach to an issue
@@ -49,7 +48,7 @@ same release, which needs no runtime.
 
 ## Settings
 
-None are required. Add them to the `[Game]` section of the same ini and restart the game.
+All are optional. Add them to the `[Game]` section of the same ini.
 
 | Setting           | What it does                                                         | Default            |
 |-------------------|----------------------------------------------------------------------|--------------------|
@@ -70,86 +69,46 @@ None are required. Add them to the `[Game]` section of the same ini and restart 
 
 ### Display
 
-`Resolution` takes 640x480 to 3840x2160; a value outside that range is ignored with a message.
 Heights are rounded down to a multiple of 8, and in a window widths to a multiple of 16.
-Very high resolutions may be a bit laggy.
 
-Fullscreen is borderless: the game covers the screen without changing the display mode, and a
-smaller picture, such as the 800x600 menu, is scaled to fit. `smooth` scales as the display did
-in the old fullscreen mode, using Direct3D 11 when available; `sharp` keeps every game pixel the
-same size; `stretch` repeats whole pixels, so some come out wider than others.
+A smaller picture, such as the 800x600 menu, is scaled to fit the screen. `smooth` looks like the
+old fullscreen mode, `sharp` keeps every game pixel the same size, and `stretch` makes some pixels
+wider than others.
 
 ### Scroll speed
 
-The game moves the view a fixed distance every frame, so it scrolls about 3× as fast at 180 Hz
-as at 60 Hz, and slows down where many units are on screen. `ScrollPacing=1` scrolls at the
-60 Hz speed everywhere; you may want to raise the scroll speed slider afterwards.
+The game scrolls about 3× as fast at 180 Hz as at 60 Hz. `ScrollPacing=1` scrolls at the 60 Hz
+speed everywhere.
 
 ### Zoom
 
-The mouse wheel zooms the map in and out around the cursor; the interface keeps its size. Each
-notch zooms by the same ratio, `ZoomSteps` of them to double it, up to `ZoomIn` and `ZoomOut`.
-Zooming out stops before the view passes 3840x2160 or the map's size. Zoomed in, `sharp` keeps
-every map pixel the same size and `smooth` blends them; zoomed out, each screen pixel averages
-the map pixels it covers.
+The map zooms around the cursor. Zooming out stops at 3840x2160 or the map's size. Zoomed in,
+`sharp` keeps every map pixel the same size and `smooth` blends them.
 
 ### Multiplayer autosave
 
-A match cut short by a crash or a dropped player can be loaded like any other saved game. Saves
-are named after the date and time, the map and the number of players, such as
-`autosave 2026-12-22 14-35 (RWG3_45) Katon 2x2 1_0 4p`. Cyrillic letters in the name are written
-in Latin ones.
+The first player in the list saves the match for everyone, so that player needs MultiCAD. The 3
+newest autosaves are kept.
 
-Every player gets the same save, with MultiCAD or not, but only the first player in the list
-sends it, or the next one if they leave, so their `AutoSaveMinutes` is the one that counts.
-MultiCAD keeps the 3 newest autosaves of the match being played and never deletes those of
-earlier matches.
-
-When the others vote out a player who lost connection, everyone left who has MultiCAD also gets a
-save made just before that player's units are given away, such as
-`dropped Ivan 2026-12-22 14-35 (RWG3_45) Katon 2x2 1_0 4p`. MultiCAD never deletes these. A player
-who quits the match doesn't cause one, and neither does one who is already defeated.
-`AutoSaveMinutes=0` turns them off too.
-
-To go on with everyone, host the save and have the others join. Each player needs a copy of it in
-their saves folder; a copy of anyone's will do. If the host has MultiCAD, each player gets back the
-seat saved under their name, otherwise the seat in their own save or another free one. The others
-don't need MultiCAD for that.
+When a player loses connection, everyone left who has MultiCAD gets their own `dropped <player> ...`
+save. To continue, one of them sends a copy to the dropped player.
 
 ### Match statistics and lobby notices
 
-`StatsUrl` receives the players, teams, nations, scores, units destroyed and lost, and the
-winner of each multiplayer match when you close the results screen. `LobbyUrl` receives the
-map, seats, players and settings of a game you host, from when the lobby opens until the match
-starts or you leave. See [report-format.md](doc/report-format.md) and
+`StatsUrl` receives the players, scores and winner of each multiplayer match when you close the
+results screen. `LobbyUrl` receives the map, players and settings of a game you host, until the
+match starts or you leave. Formats: [report-format.md](doc/report-format.md),
 [lobby-format.md](doc/lobby-format.md).
 
-### Log
+### Log and crash reports
 
-`Log=1` writes `multicad.log` next to the ini: the game version MultiCAD found, the display mode,
-which features are on and why the others are off, and whether match results were sent. The file
-starts over once it passes 1 MB. If it doesn't appear, the game didn't load MultiCAD or its
-folder can't be written to.
-
-Attach it when you [report a problem](../../issues). It shows the path of your game folder and
-the server addresses from the ini, without anything after a `?`.
-
-### Crash reports
-
-When the game crashes, MultiCAD saves a report to `multicad_crashes` next to the ini: a `.txt`
-with the place of the crash and the newest log lines, and a `.dmp` for a debugger. It needs no
-setting, and the 5 newest reports are kept. If the game's folder can't be written to, look for
-`multicad_crashes` in your Temp folder.
-
-Attach both files when you [report the problem](../../issues). MultiCAD sends them nowhere. The
-`.dmp` holds part of the game's memory, so it can contain player names and chat messages.
-
-A game that hangs leaves no report, and some crashes end the game before one can be written.
+To [report a problem](../../issues), set `Log=1`, repeat it and attach `multicad.log`. After a
+crash, attach both files from the `multicad_crashes` folder. Both are next to the ini, and can
+contain your game folder's path, server addresses, player names and chat messages.
 
 ### For mod authors
 
-Name your mod in `[Launcher]` so the splash and match reports show its version. Both keys are
-needed, otherwise `[StartUp] ProcessName` is used.
+Name your mod in the ini so the splash and match reports show its version:
 ```ini
 [Launcher]
 ModName=FMRM
@@ -158,7 +117,7 @@ ModVer=2.1.5.4
 
 ## Supported games
 
-The last column counts bugs of the original game that MultiCAD fixes; see [the list](doc/bug-fixes.md).
+The fixed bugs are listed in [bug-fixes.md](doc/bug-fixes.md).
 
 | Game                        | Versions / languages | Bugs fixed       |
 |-----------------------------|----------------------|------------------|
@@ -217,7 +176,3 @@ tools, and build `Release`, `Release_MT` (the DLL that needs no runtime) or `Deb
 ## License
 
 MIT, see [LICENSE](LICENSE).
-
-## Contact
-
-For the author and ways to get in touch, see [CONTACT.md](CONTACT.md).
