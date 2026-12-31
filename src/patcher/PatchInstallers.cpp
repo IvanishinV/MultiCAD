@@ -7,7 +7,6 @@
 #include "MapFile.h"
 #include "StatsReporter.h"
 #include "OutcomeHook.h"
-#include "ViewPacing.h"
 #include "AutoSave.h"
 #include "LoadingNames.h"
 #include "SaveMessage.h"
@@ -106,8 +105,6 @@ bool InstallGamePatches(TargetState& state, uintptr_t base, size_t size, const s
     // None of the addresses these need lie in a relocated gap, so the module base
     // is the whole of the mapping.
     GameGlobals globals(module.base);
-    LogInstalled("match outcomes", Stats::InstallOutcomeHook(globals, version));
-    LogInstalled("scroll pacing", ViewPacing::Install(globals, version));
     AutoSave::Install(globals, version);    // logs its own state, which depends on the ini
     LogInstalled("loading screen names", LoadingNames::Install(globals, version));
     LogInstalled("save message fix", SaveMessage::Install(globals, version));

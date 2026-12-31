@@ -2,8 +2,8 @@
 
 #include <string>
 
-#include "GameGlobals.h"
 #include "MatchStats.h"
+#include "PatchTypes.h"
 #include "types.h"
 
 // Per-player win/lose, captured from the game dll while the match runs.
@@ -14,10 +14,33 @@
 // the results screen appears.
 namespace Stats
 {
-    // Patches the game dll's message poster. Guarded on the version and on the
-    // bytes at the target: a blind 5-byte jmp into another build corrupts whatever
-    // lives there. Either guard failing costs the outcomes, not the report.
-    bool InstallOutcomeHook(GameGlobals& globals, GameVersion version);
+    // The poster is hooked, not the emitter that calls it: the emitter writes the player
+    // index to V1 and passes table[ITXT_OBR + outcome] straight through, so both are readable
+    // from inside the poster.
+    struct OutcomeLayout
+    {
+        uintptr_t posterRva;        // its one call is hooked
+        uintptr_t postInnerRva;     // what the poster forwards to
+        uintptr_t textTableRva;     // char**, resolved from dat/lng
+        uintptr_t playerTableRva;   // player records, stride 0xB5
+        uintptr_t var1Rva;          // token variable V1
+
+        // Index of the player at this machine, which the emitter compares the
+        // announced player against.
+        uintptr_t localPlayerRva;
+
+        // Landscape scheme: the first dword of XCHNG\ToGame\map_info. SS2's sixth,
+        // clamped to 0..3, is the weather. Zero-initialised BSS also reads as 0
+        // (summer), so it only means anything once a map is loaded - hence
+        // sampling it from the hook rather than at patch time.
+        uintptr_t mapSchemeRva;
+
+        // ITXT_OBR, the tie announcement; won, lost and left follow it.
+        size_t    firstOutcomeText;
+    };
+
+    // Without it the report has no outcomes.
+    FeatureSpec OutcomeFeature(const OutcomeLayout& layout);
 
     // Called at match start, so a disconnect cannot leak a verdict into the next
     // report.
