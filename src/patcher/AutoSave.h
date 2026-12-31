@@ -2,6 +2,8 @@
 
 #include "PatchTypes.h"
 
+#include <string>
+
 // Multiplayer autosave: one player queues the Save menu's command, so every
 // machine writes the same "autosave <date> <time> <map> <N>p.sms" on the same turn.
 // When a player's link is lost, each machine also saves for itself before that player's
@@ -51,4 +53,9 @@ namespace AutoSave
 
     // After it in the list.
     FeatureSpec DropFeature(const DropLayout& layout);
+
+    // The map a save made here was played on, as its file is named, without the extension:
+    // the one in the game's map folder whose name the save carries. Empty for a player's own
+    // save, and if no map or more than one fits.
+    std::string MapOf(const std::string& save);
 }

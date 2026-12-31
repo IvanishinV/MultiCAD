@@ -127,7 +127,7 @@ value. Read it together with section 7.
 | `mod` | string | `""` | **usually** | free text, see below |
 | `date` | ISO-8601 UTC | `""` | **no** | when *this client* sent it |
 | `startedAt` | ISO-8601 UTC | `""` | **no** | match start on *this machine*, see 5 |
-| `map` | string | `""` | yes when set | map file name without `.smm`, UTF-8, ≤64 bytes |
+| `map` | string | `""` | yes when set | map file name without `.smm`, UTF-8, ≤64 bytes; after a saved game was continued see 6 |
 | `mapScheme` | int | `-1` | yes when set | `0` summer, `1` winter, `2` sea, `3` desert; mods add more, see below |
 | `durationSeconds` | int | `0` | **no** | `0` means unread, not a zero-length match |
 | `reporter.netId` | int | `-1` | no - by design | which player sent this, see 8 |
@@ -219,7 +219,10 @@ fingerprint, and keep a group open for late arrivals.
 
 ## 6. Names and ids
 
-`map` is the map's file name, converted from the local code page to UTF-8.
+`map` is the map's file name, converted from the local code page to UTF-8. A saved
+game does not hold it. When one is continued, `map` is the map named in the file name
+of a save MultiCAD made (`autosave ...`, `dropped ...`), and empty for a save the
+player named, or if that map is not in the client's map folder.
 
 `name` is different, in two ways that both matter.
 

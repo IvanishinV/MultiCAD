@@ -429,6 +429,44 @@ static std::string ReadSaveDir()
     return dir;
 }
 
+std::string AutoSave::MapOf(const std::string& save)
+{
+    if (StampEnd(Stem(save)) == std::string::npos)
+        return {};
+
+    const std::string wanted = MatchNameFrom(save);
+    if (wanted.empty())
+        return {};
+
+    // SS2 based games have the first key, SS1 based the second.
+    std::string dir = GameIni::Read("Game", "MultiPrefix");
+    if (dir.empty())
+        dir = GameIni::Read("Game", "MultiMapDir");
+
+    WIN32_FIND_DATAA found{};
+    const HANDLE search = FindFirstFileA((dir + "*.smm").c_str(), &found);
+    if (search == INVALID_HANDLE_VALUE)
+        return {};
+
+    std::string map;
+    int fits = 0;
+    do
+    {
+        // Spelled as the save spells it, which can make two maps look the same.
+        const std::string name = MapFile::MapName(found.cFileName);
+        if (!name.empty() && _stricmp(CleanName(name, kMaxMatchName).c_str(), wanted.c_str()) == 0)
+        {
+            map = name;
+            ++fits;
+        }
+    }
+    while (FindNextFileA(search, &found));
+
+    FindClose(search);
+
+    return fits == 1 ? map : std::string{};
+}
+
 FeatureSpec AutoSave::Feature(const Layout& layout)
 {
     return { "autosave", [a = layout](CodeEdit& code)

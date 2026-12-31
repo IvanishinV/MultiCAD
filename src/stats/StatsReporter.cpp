@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "StatsReporter.h"
 
+#include "AutoSave.h"
 #include "GameIni.h"
 #include "Log.h"
 #include "MapFile.h"
@@ -514,7 +515,11 @@ namespace Stats
             g_mapName.clear();
         }
 
-        std::string name = ToUtf8(MapFile::TakeLastOpened());
+        std::string map = MapFile::TakeLastOpened();
+        if (map.empty())
+            map = AutoSave::MapOf(MapFile::ResumedSave());
+
+        std::string name = ToUtf8(map);
         if (name.empty())
         {
             return;

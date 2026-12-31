@@ -14,8 +14,9 @@ namespace Stats
     constexpr size_t kMaxNameLength = 64;
     constexpr size_t kMaxBodyBytes  = 64 * 1024;
 
-    // The map is named only by the .smm the menu opened last (see MapFile.h).
-    // Taken when the game dll loads, before the next match can open another.
+    // The map is named only by the .smm the menu opened last (see MapFile.h), or by
+    // the name of the save being resumed, if MultiCAD made it. Taken when the game dll
+    // loads, before the next match can open another.
     void CaptureMapName();
     std::string MapName();
 

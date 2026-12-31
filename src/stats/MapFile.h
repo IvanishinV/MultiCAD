@@ -72,9 +72,9 @@ namespace MapFile
                 FindClose(search);
 
                 std::lock_guard lock(g_mutex);
-                if (map)
-                    g_lastOpened = MapName(found.cFileName);
 
+                // The map opened before a save was only looked at.
+                g_lastOpened   = map ? MapName(found.cFileName) : std::string{};
                 g_lastGameFile = found.cFileName;
             }
         }
@@ -98,6 +98,13 @@ namespace MapFile
     {
         std::lock_guard lock(g_mutex);
         return std::exchange(g_lastOpened, {});
+    }
+
+    // The save being resumed, empty for a new match.
+    inline std::string ResumedSave()
+    {
+        std::lock_guard lock(g_mutex);
+        return IsMultiplayerSave(g_lastGameFile.c_str()) ? g_lastGameFile : std::string{};
     }
 
     // Like TakeLastOpened, but a resumed save counts too: the menu reads the save it

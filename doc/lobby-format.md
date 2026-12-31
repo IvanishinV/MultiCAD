@@ -100,7 +100,7 @@ All fields are always present, in every event.
 | `date` | ISO-8601 UTC | when this notice was made, by the host's clock |
 | `createdAt` | ISO-8601 UTC | when `created` was made |
 | `host` | string | the host's nickname. Not unique |
-| `map` | string | the map's file name without `.smm`, as on disk - the same value a match report sends. Hosting a saved game: the save's name, upper-cased |
+| `map` | string | the map's file name without `.smm`, as on disk - the same value a match report sends. Hosting a saved game: the map as in report-format.md 6, or the save's name, upper-cased, where that would be empty |
 | `savedGame` | bool | the host is continuing a saved game |
 | `connection` | enum | `tcpip`, `ipx`, `modem`, `dplobby` (started from a DirectPlay lobby), `unknown` |
 | `minPlayers`, `maxPlayers` | int | the map's player limits; `0` when the map declares none |

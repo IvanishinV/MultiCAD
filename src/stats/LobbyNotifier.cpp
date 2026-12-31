@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "LobbyNotifier.h"
 
+#include "AutoSave.h"
 #include "GameIni.h"
 #include "Log.h"
 #include "StatsReporter.h"
@@ -147,13 +148,21 @@ namespace
     // spelling without the extension, which is what the match report sends.
     std::string ReadMapName(GameGlobals& globals, const Lobby::LobbyLayout& layout, const bool savedGame)
     {
-        std::wstring file = Stats::WideText(ReadText(globals.getPtr<const char>(layout.hostMapRva), kHostMapCap));
+        const std::string text = ReadText(globals.getPtr<const char>(layout.hostMapRva), kHostMapCap);
+
+        std::wstring file = Stats::WideText(text);
         if (file.empty())
             return {};
 
         // The menu opens a map from the multiplayer map folder, relative to the
-        // game folder. A save lives elsewhere and keeps the menu's spelling.
-        if (!savedGame)
+        // game folder. A save lives elsewhere: its map if that can be told, or its
+        // own name in the menu's spelling.
+        if (savedGame)
+        {
+            if (const std::string map = AutoSave::MapOf(text); !map.empty())
+                return Log::Utf8(Stats::WideText(map));
+        }
+        else
         {
             const std::wstring path = Stats::WideText(GameIni::Read("Game", layout.mapDirKey)) + file;
 
