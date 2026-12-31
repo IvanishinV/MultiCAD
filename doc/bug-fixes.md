@@ -8,6 +8,7 @@ the [README](../README.md#supported-games) come from the totals here.
 | The game set its own volume to 0 in the Windows mixer when it started                   |  x  |  x  |   x    |  x   |    x    |  x  |
 | Interface brightness made some player colours look the same, such as yellow and orange  |  x  |  x  |   x    |  x   |    x    |  x  |
 | The multiplayer lobby took 3 seconds longer to open than it should                      |  x  |  x  |   x    |  x   |    x    |  x  |
+| A single player mission started 1 second later than it could after loading              |  x  |  x  |   x    |  x   |    x    |  x  |
 | Crash after the cursor went below the bottom of the screen                              |  x  |  x  |   x    |  x   |    x    |  x  |
 | The game ran too fast once Windows had been running for 24.9 days                       |  x  |  x  |   x    |  x   |    x    |  x  |
 | Your supply trucks revealed enemies hiding inside buildings                             |  x  |  x  |        |  x   |         |  x  |
@@ -27,7 +28,7 @@ the [README](../README.md#supported-games) come from the totals here.
 | The white frame that marks your view on the strategic map was drawn wrongly             |     |     |        |      |         |  x  |
 | Planes were drawn in the wrong place on the strategic map                               |     |     |        |      |         |  x  |
 | Players' names on the loading screen could have the same colour, such as teal and azure |     |     |        |      |         |  x  |
-| **Total**                                                                               | 10  | 11  |   9    |  15  |   14    | 14  |
+| **Total**                                                                               | 11  | 12  |   10   |  16  |   15    | 15  |
 
 Which column applies to a game:
 

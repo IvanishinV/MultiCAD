@@ -122,6 +122,7 @@
     <ClInclude Include="patcher\AutoSave.h" />
     <ClInclude Include="patcher\LiveZoom.h" />
     <ClInclude Include="patcher\LoadingNames.h" />
+    <ClInclude Include="patcher\LoadingPause.h" />
     <ClInclude Include="patcher\SaveMessage.h" />
     <ClInclude Include="patcher\SaveNames.h" />
     <ClInclude Include="patcher\SavedSeats.h" />
@@ -170,6 +171,7 @@
     <ClCompile Include="patcher\AutoSave.cpp" />
     <ClCompile Include="patcher\LiveZoom.cpp" />
     <ClCompile Include="patcher\LoadingNames.cpp" />
+    <ClCompile Include="patcher\LoadingPause.cpp" />
     <ClCompile Include="patcher\SaveMessage.cpp" />
     <ClCompile Include="patcher\SaveNames.cpp" />
     <ClCompile Include="patcher\SavedSeats.cpp" />
